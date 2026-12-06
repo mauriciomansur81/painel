@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificado para o iPad</title>
+<style>
+body { margin: 0; padding: 24px 40px; background: #111; color: #eee; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 22px; line-height: 1.5; }
+h1 { font-weight: 300; font-size: 36px; }
+.btn { display: inline-block; background: #2a6fc9; color: #fff; text-decoration: none; padding: 16px 26px; border-radius: 10px; margin: 6px 0; font-size: 24px; }
+.btn.gray { background: #333; }
+li { margin-bottom: 10px; }
+.muted { color: #999; font-size: 17px; }
+</style>
+</head>
+<body>
+<p><a class="btn gray" href="index.html" onclick="location.href='index.html';return false;">&#8249; Painel</a></p>
+<h1>Liberar clima e rádio no iPad</h1>
+<p>O iOS 9 não conhece a autoridade de certificados usada pela maioria dos sites hoje (Let's Encrypt). Por isso o clima e a rádio não carregam. Instalar o certificado abaixo resolve isso para o Safari inteiro.</p>
+<ol>
+<li>Toque no botão <b>1</b>. O iPad abre os Ajustes com a tela "Instalar Perfil".</li>
+<li>Toque em <b>Instalar</b> (canto superior direito), digite o código do iPad se pedir, toque em <b>Instalar</b> de novo e depois em <b>OK</b>.</li>
+<li>Volte para o Safari e repita com o botão <b>2</b>.</li>
+<li>Feche o painel e abra de novo.</li>
+</ol>
+<p><a class="btn" href="cert/isrg-root-x1.crt">1 · Instalar ISRG Root X1</a><br>
+<a class="btn" href="cert/isrg-root-x2.crt">2 · Instalar ISRG Root X2</a></p>
+<p class="muted">São os certificados raiz oficiais do Let's Encrypt, os mesmos que vêm instalados em aparelhos atuais. Para remover: Ajustes &gt; Geral &gt; Perfis.<br>
+X1 SHA-256: 96:BC:EC:06:26:49:76:F3:74:60:77:9A:CF:28:C5:A7:CF:E8:A3:C0:AA:E1:1A:8F:FC:EE:05:C0:BD:DF:08:C6<br>
+X2 SHA-256: 69:72:9B:8E:15:A8:6E:FC:17:7A:57:AF:B7:17:1D:FC:64:AD:D2:8C:2F:CA:8C:F1:50:7E:34:45:3C:CB:14:70</p>
+</body>
+</html>
