@@ -46,7 +46,37 @@ select.inp { width: auto; max-width: 560px; }
 .row .r { float: right; }
 .hidden { display: none !important; }
 /* inicio */
-#p-home { padding: 16px 0 0 8px; }
+#p-home { padding: 10px 6px 100px 6px; }
+#p-apps { padding: 16px 0 0 8px; }
+.wg { float: left; width: 33.333%; height: 300px; padding: 6px; }
+.wg.w2 { width: 66.666%; }
+.wgIn { height: 100%; background: #1b1b1b; border: 1px solid #2c2c2c; border-radius: 16px; overflow: hidden; position: relative; }
+.wgHd { height: 40px; line-height: 40px; padding: 0 14px; font-size: 16px; color: #8ab; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #262626; position: relative; z-index: 2; background: #1b1b1b; }
+.wgHd .r { float: right; font-size: 24px; color: #666; }
+.wgBd { position: absolute; top: 41px; left: 0; right: 0; bottom: 0; padding: 10px 14px; overflow: hidden; }
+.wgClk { font-size: 130px; font-weight: 200; line-height: 1; letter-spacing: -3px; text-align: center; margin-top: 4px; }
+#w_sec { font-size: 40px; color: #777; letter-spacing: 0; }
+#wg_clock .wgBd { text-align: center; }
+.wgBig { font-size: 30px; color: #bbb; margin-top: 10px; }
+.wgNum { font-size: 64px; font-weight: 200; text-align: center; margin: 4px 0 6px; }
+.wgRow { padding: 7px 2px; border-bottom: 1px solid #262626; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wgRow .box { display: inline-block; width: 22px; height: 22px; border: 2px solid #777; border-radius: 6px; vertical-align: middle; margin-right: 10px; }
+.wgRow .r { float: right; }
+.wgAdd { position: absolute; left: 14px; right: 14px; bottom: 10px; }
+.wgAdd .inp { width: 75%; font-size: 18px; padding: 8px 10px; }
+#w_nt { width: 100%; height: 235px; font-size: 19px; padding: 8px; }
+.wgPh { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000 center center no-repeat; background-size: cover; opacity: 0; -webkit-transition: opacity 1.5s; transition: opacity 1.5s; }
+.wgPh.vis { opacity: 1; }
+#wg_photos .wgBd { padding: 0; }
+table.calS { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 17px; text-align: center; }
+table.calS th { color: #777; font-weight: normal; font-size: 14px; }
+table.calS td { height: 31px; }
+table.calS td.today { background: #2a6fc9; border-radius: 6px; font-weight: bold; }
+table.calS td.hol { color: #e9a23b; }
+table.calS td.ev { color: #6fb8ff; font-weight: bold; }
+#dock { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #1c1c1c; border-top: 1px solid #333; z-index: 6; white-space: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; text-align: center; }
+#dock a { display: inline-block; width: 6.25%; overflow: hidden; text-overflow: ellipsis; text-align: center; color: #aaa; font-size: 10px; padding-top: 8px; vertical-align: top; }
+#dock a span { display: block; font-size: 34px; line-height: 44px; }
 .tile { display: inline-block; width: 236px; height: 150px; margin: 0 0 14px 10px; background: #1e1e1e; border: 1px solid #2c2c2c; border-radius: 16px; text-align: center; vertical-align: top; color: #eee; text-decoration: none; }
 .tile .ic { display: block; font-size: 58px; line-height: 92px; height: 92px; }
 .tile .tx { display: block; font-size: 20px; }
@@ -134,7 +164,14 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
 <body>
 <div id="bar"><a id="back" class="tap">&#8249; Início</a><div id="barTitle">Painel</div><div id="barInfo"></div></div>
 
-<div class="page on" id="p-home"></div>
+<div class="page on" id="p-home"><div id="wgArea"></div></div>
+<div id="dock"></div>
+<div class="page" id="p-apps"></div>
+<div class="page" id="p-wedit">
+  <p class="muted">Escolha quais widgets aparecem na tela inicial, a ordem e o tamanho (Normal ocupa 1/3 da largura, Largo ocupa 2/3).</p>
+  <div id="weList"></div>
+  <p><button class="btn blue" id="weDone">Concluir</button><button class="btn" id="weReset">Restaurar padrão</button></p>
+</div>
 
 <!-- RELOGIO -->
 <div class="page" id="p-clock"><div id="clockBox" class="tap">
@@ -386,10 +423,14 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
   (function buildHome() {
     var h = "", i;
     for (i = 0; i < MODS.length; i++) h += '<a class="tile tap" data-go="' + MODS[i][0] + '"><span class="ic">' + MODS[i][1] + '</span><span class="tx">' + MODS[i][2] + "</span></a>";
-    $("p-home").innerHTML = h;
-    delegate($("p-home"), "data-go", function (name) { go(name); });
+    $("p-apps").innerHTML = h;
+    delegate($("p-apps"), "data-go", function (name) { go(name); });
+    h = "";
+    for (i = 0; i < MODS.length; i++) h += '<a class="tap" data-go="' + MODS[i][0] + '"><span>' + MODS[i][1] + "</span>" + MODS[i][2].split(" ")[0] + "</a>";
+    $("dock").innerHTML = h;
+    delegate($("dock"), "data-go", function (name) { go(name); });
   })();
-  function titleOf(name) { for (var i = 0; i < MODS.length; i++) if (MODS[i][0] === name) return MODS[i][2]; return "Painel"; }
+  function titleOf(name) { if (name === "wedit") return "Editar widgets"; if (name === "apps") return "Todos os apps"; for (var i = 0; i < MODS.length; i++) if (MODS[i][0] === name) return MODS[i][2]; return "Painel"; }
   function go(name) {
     if (name === "radio") { window.location.href = "radio.html"; return; }
     if (mods[current] && mods[current].leave) mods[current].leave();
@@ -398,6 +439,8 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     $("p-" + name).className = "page on";
     $("barTitle").innerHTML = name === "home" ? "Painel" : titleOf(name);
     $("back").style.display = name === "home" ? "none" : "block";
+    $("dock").style.display = name === "home" ? "block" : "none";
+    if (name !== "home") wgOn = {};
     if (mods[name] && mods[name].enter) mods[name].enter();
     store.set("last", name);
   }
@@ -474,6 +517,7 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
       store.set("wxCache", { t: now(), name: L.name, data: j });
       if (current === "weather") drawWeather();
       if (current === "clock") drawClock();
+      if (current === "home") wgUpd("weather");
       drawBar();
     }, function (err) {
       wxLoading = false;
@@ -1208,6 +1252,189 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     }, 15000);
   }
 
+
+  /* ---------- widgets na tela inicial ---------- */
+  var WG = {
+    clock: { n: "Relógio", w: 2, go: "clock" },
+    weather: { n: "Clima", w: 1, go: "weather" },
+    agenda: { n: "Próximos eventos", w: 1, go: "calendar" },
+    list: { n: "Lista", w: 1, go: "todo" },
+    timer: { n: "Timer", w: 1, go: "watch" },
+    photos: { n: "Porta-retratos", w: 2, go: "photos" },
+    notes: { n: "Nota rápida", w: 1, go: "notes" },
+    alarm: { n: "Alarmes", w: 1, go: "alarm" },
+    month: { n: "Calendário do mês", w: 1, go: "calendar" },
+    pomo: { n: "Pomodoro", w: 1, go: "pomo" }
+  };
+  var WG_DEFAULT = [["clock", 1, 2], ["weather", 1, 1], ["agenda", 1, 1], ["list", 1, 1], ["timer", 1, 1], ["photos", 1, 2], ["notes", 1, 1], ["alarm", 0, 1], ["month", 0, 1], ["pomo", 0, 1]];
+  function wgCfg() {
+    var c = store.get("widgets", null), seen = {}, i, out = [];
+    if (!c) c = WG_DEFAULT;
+    for (i = 0; i < c.length; i++) if (WG[c[i][0]] && !seen[c[i][0]]) { seen[c[i][0]] = 1; out.push(c[i]); }
+    for (i = 0; i < WG_DEFAULT.length; i++) if (!seen[WG_DEFAULT[i][0]]) out.push([WG_DEFAULT[i][0], 0, WG_DEFAULT[i][2]]);
+    return out;
+  }
+  var wgOn = {}, wgPhI = 0, wgPhBuf = 0, wgPhT = 0;
+  function wgBody(id) {
+    if (id === "clock") return '<div class="wgClk"><span id="w_time"></span><span id="w_sec"></span></div><div id="w_date" class="wgBig"></div><div id="w_sub" class="muted" style="font-size:20px;margin-top:6px"></div>';
+    if (id === "weather") return '<div id="w_wx"></div>';
+    if (id === "agenda") return '<div id="w_ag"></div>';
+    if (id === "list") return '<div id="w_ls"></div><div class="wgAdd"><input class="inp" id="w_lsIn" placeholder="Adicionar..."><button class="btn sm blue" id="w_lsAdd">+</button></div>';
+    if (id === "timer") return '<div class="wgNum" id="w_tm"></div><div class="center"><button class="btn sm" data-wtm="60">1</button><button class="btn sm" data-wtm="300">5</button><button class="btn sm" data-wtm="600">10</button><button class="btn sm" data-wtm="900">15</button><br><button class="btn green" id="w_tmGo">Iniciar</button><button class="btn red" id="w_tmRs">Zerar</button></div>';
+    if (id === "photos") return '<div class="wgPh" id="w_ph0"></div><div class="wgPh" id="w_ph1"></div><div id="w_phMsg" class="muted center" style="padding-top:90px"></div>';
+    if (id === "notes") return '<textarea class="inp" id="w_nt" placeholder="Escreva aqui..."></textarea>';
+    if (id === "alarm") return '<div id="w_al"></div>';
+    if (id === "month") return '<div id="w_mo"></div>';
+    if (id === "pomo") return '<div id="w_pmPh" class="center" style="font-size:20px"></div><div class="wgNum" id="w_pm"></div><div class="center"><button class="btn green" id="w_pmGo">Iniciar</button></div>';
+    return "";
+  }
+  function wgBuild() {
+    var c = wgCfg(), h = "", i, id;
+    wgOn = {};
+    for (i = 0; i < c.length; i++) {
+      if (!c[i][1]) continue;
+      id = c[i][0]; wgOn[id] = 1;
+      h += '<div class="wg' + (c[i][2] === 2 ? " w2" : "") + '" id="wg_' + id + '"><div class="wgIn"><div class="wgHd tap" data-wgo="' + WG[id].go + '">' + WG[id].n + ' <span class="r">&#8250;</span></div><div class="wgBd">' + wgBody(id) + "</div></div></div>";
+    }
+    h += '<div class="center" style="clear:both;padding:6px 0 20px"><button class="btn sm" id="wgEditBtn">Editar widgets</button></div>';
+    $("wgArea").innerHTML = h;
+    onTap($("wgEditBtn"), function () { go("wedit"); });
+    if (wgOn.list) {
+      onTap($("w_lsAdd"), wgListAdd);
+      $("w_lsIn").addEventListener("keydown", function (e) { if (e.keyCode === 13) wgListAdd(); }, false);
+    }
+    if (wgOn.timer) {
+      delegate($("wg_timer"), "data-wtm", function (v) { if (tm.run) return; tm.reset(+v); store.set("timer", tm.set); tmBtn(); wgFast(); });
+      onTap($("w_tmGo"), function () { if (tm.run) tm.pause(); else tm.start(); tmBtn(); wgFast(); });
+      onTap($("w_tmRs"), function () { tm.reset(); tmBtn(); wgFast(); });
+    }
+    if (wgOn.pomo) onTap($("w_pmGo"), function () { if (pm.run) pm.pause(); else pm.start(); pmDraw(); wgFast(); });
+    if (wgOn.notes) {
+      var t = null;
+      $("w_nt").addEventListener("input", function () {
+        notes[0].t = this.value; notes[0].d = now();
+        if (t) clearTimeout(t);
+        t = setTimeout(function () { store.set("notes", notes); }, 1000);
+      }, false);
+      $("w_nt").addEventListener("blur", function () { store.set("notes", notes); }, false);
+    }
+    wgPhT = 0;
+    wgAll();
+  }
+  delegate($("wgArea"), "data-wgo", function (m) { go(m); });
+  delegate($("wgArea"), "data-wli", function (i) { var L = lists[0]; L.i[+i].c = !L.i[+i].c; saveLists(); wgUpd("list"); });
+  delegate($("wgArea"), "data-wal", function (i) { alarms[+i].on = !alarms[+i].on; store.set("alarms", alarms); wgUpd("alarm"); wgUpd("clock"); });
+  function wgListAdd() {
+    var t = $("w_lsIn").value.replace(/^\s+|\s+$/g, ""); if (!t) return;
+    lists[0].i.push({ t: t, c: false }); saveLists(); $("w_lsIn").value = ""; wgUpd("list");
+  }
+  function wgAll() { for (var k in wgOn) if (wgOn.hasOwnProperty(k)) wgUpd(k); wgFast(); }
+  function wgUpd(id) {
+    if (!wgOn[id]) return;
+    var d = new Date(), h = "", i, j;
+    if (id === "clock") {
+      setText($("w_time"), pad(d.getHours()) + ":" + pad(d.getMinutes()));
+      var hol = holidayOf(d.getFullYear(), d.getMonth(), d.getDate());
+      setText($("w_date"), cap(DIAS[d.getDay()]) + ", " + d.getDate() + " de " + MESES[d.getMonth()]);
+      setText($("w_sub"), (hol ? hol + " · " : "") + (nextAlarmText() || "Sem alarmes"));
+    } else if (id === "weather") {
+      var c = store.get("wxCache", null);
+      if (!c || !c.data) { setText($("w_wx"), '<p class="muted">Carregando clima...</p>'); return; }
+      var cu = c.data.current, dl = c.data.daily, hr = c.data.hourly, st = 0;
+      for (i = 0; i < hr.time.length; i++) if (hr.time[i] >= cu.time.substr(0, 13)) { st = i; break; }
+      h = '<div class="muted" style="font-size:18px">' + esc(c.name) + '</div><div style="font-size:64px;font-weight:200;line-height:1.1">' + wxIcon(cu.weather_code) + " " + Math.round(cu.temperature_2m) + '°</div><div style="font-size:18px">' + wxText(cu.weather_code) + "<br>máx. " + Math.round(dl.temperature_2m_max[0]) + "° mín. " + Math.round(dl.temperature_2m_min[0]) + "° · 💧" + (dl.precipitation_probability_max[0] || 0) + '%</div><div style="margin-top:8px;white-space:nowrap">';
+      for (i = st + 1; i < Math.min(st + 5, hr.time.length); i++) h += '<span class="wxH" style="width:23%">' + hr.time[i].substr(11, 2) + 'h<span class="e" style="font-size:22px">' + wxIcon(hr.weather_code[i]) + "</span>" + Math.round(hr.temperature_2m[i]) + "°</span>";
+      setText($("w_wx"), h + "</div>");
+    } else if (id === "agenda") {
+      var n = 0, dd, k, ev, ho;
+      for (i = 0; i < 30 && n < 7; i++) {
+        dd = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i); k = dkey(dd.getFullYear(), dd.getMonth(), dd.getDate());
+        ev = events[k] || []; ho = holidayOf(dd.getFullYear(), dd.getMonth(), dd.getDate());
+        var lbl = i === 0 ? "Hoje" : i === 1 ? "Amanhã" : DIAS3[dd.getDay()] + " " + dd.getDate() + "/" + pad(dd.getMonth() + 1);
+        if (ho) { h += '<div class="wgRow"><b>' + lbl + '</b> <span style="color:#e9a23b">' + ho + "</span></div>"; n++; }
+        for (j = 0; j < ev.length && n < 7; j++) { h += '<div class="wgRow"><b>' + lbl + "</b> " + (ev[j].h ? ev[j].h + " " : "") + esc(ev[j].t) + "</div>"; n++; }
+      }
+      setText($("w_ag"), h || '<p class="muted">Nada nos próximos 30 dias.<br>Toque no título para abrir o calendário.</p>');
+    } else if (id === "list") {
+      var L = lists[0], shown = 0;
+      h = '<div class="muted small">' + esc(L.n) + " · " + pendingCount(L) + " pendente(s)</div>";
+      for (i = 0; i < L.i.length && shown < 6; i++) if (!L.i[i].c) { h += '<div class="wgRow tap" data-wli="' + i + '"><span class="box"></span>' + esc(L.i[i].t) + "</div>"; shown++; }
+      if (!shown) h += '<p class="muted">Tudo feito.</p>';
+      setText($("w_ls"), h);
+    } else if (id === "notes") {
+      if (document.activeElement !== $("w_nt")) $("w_nt").value = notes[0].t;
+    } else if (id === "alarm") {
+      h = '<div style="font-size:26px;margin-bottom:6px">' + (nextAlarmText() || "Nenhum alarme ligado") + "</div>";
+      for (i = 0; i < alarms.length && i < 4; i++) h += '<div class="wgRow">' + pad(alarms[i].h) + ":" + pad(alarms[i].m) + " " + esc(alarms[i].l || "") + ' <button class="btn sm r' + (alarms[i].on ? " green" : "") + '" style="margin:0" data-wal="' + i + '">' + (alarms[i].on ? "Ligado" : "Desligado") + "</button></div>";
+      setText($("w_al"), h);
+    } else if (id === "month") {
+      var y = d.getFullYear(), m = d.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), cell;
+      h = '<div class="center" style="font-size:18px;margin-bottom:4px">' + cap(MESES[m]) + " " + y + '</div><table class="calS"><tr>';
+      for (i = 0; i < 7; i++) h += "<th>" + DIAS3[i].charAt(0) + "</th>";
+      h += "</tr>";
+      for (cell = 0; cell < 42; cell++) {
+        if (cell % 7 === 0) { if (cell - first + 1 > days) break; h += "<tr>"; }
+        var nn = cell - first + 1, cls = "";
+        if (nn >= 1 && nn <= days) {
+          if (nn === d.getDate()) cls = "today"; else if (holidayOf(y, m, nn)) cls = "hol"; else if (events[dkey(y, m, nn)]) cls = "ev";
+          h += '<td class="' + cls + '">' + nn + "</td>";
+        } else h += "<td></td>";
+        if (cell % 7 === 6) h += "</tr>";
+      }
+      setText($("w_mo"), h + "</table>");
+    } else if (id === "photos") {
+      wgPhoto();
+    }
+  }
+  function wgPhoto() {
+    if (!wgOn.photos) return;
+    if (!photos.length) { setText($("w_phMsg"), "Adicione fotos no Porta-retratos."); return; }
+    setText($("w_phMsg"), "");
+    var a = $("w_ph" + wgPhBuf), b = $("w_ph" + (1 - wgPhBuf));
+    a.style.backgroundImage = "url(" + photos[wgPhI % photos.length] + ")";
+    a.className = "wgPh vis"; b.className = "wgPh";
+    wgPhBuf = 1 - wgPhBuf; wgPhI++;
+  }
+  function wgFast() {
+    if (wgOn.timer) { setText($("w_tm"), mmss(tm.secs())); var g = $("w_tmGo"), lbl = tm.run ? "Pausar" : "Iniciar"; if (g._t !== lbl) { g._t = lbl; g.innerHTML = lbl; g.className = tm.run ? "btn red" : "btn green"; } }
+    if (wgOn.pomo) {
+      setText($("w_pm"), mmss(pm.secs()));
+      setText($("w_pmPh"), pmPhase === "w" ? "Foco · ciclos: " + pmDone : "Pausa · ciclos: " + pmDone);
+      var p = $("w_pmGo"), l2 = pm.run ? "Pausar" : "Iniciar"; if (p._t !== l2) { p._t = l2; p.innerHTML = l2; p.className = pm.run ? "btn red" : "btn green"; }
+    }
+  }
+  function wgSecond(d) {
+    if (wgOn.clock) { setText($("w_sec"), ":" + pad(d.getSeconds())); if (d.getSeconds() === 0) wgUpd("clock"); }
+    if (wgOn.photos && photos.length > 1 && ++wgPhT >= 20) { wgPhT = 0; wgPhoto(); }
+  }
+  function wgMinute() { wgUpd("clock"); wgUpd("agenda"); wgUpd("alarm"); if (new Date().getMinutes() % 10 === 0) { wgUpd("weather"); wgUpd("month"); } }
+  mods.home = { enter: wgBuild };
+
+  /* editar widgets */
+  function weDraw() {
+    var c = wgCfg(), h = "", i, id;
+    for (i = 0; i < c.length; i++) {
+      id = c[i][0];
+      h += '<div class="row" style="padding:8px 6px"><span style="display:inline-block;width:260px;' + (c[i][1] ? "" : "color:#666") + '">' + WG[id].n + '</span>' +
+        '<button class="btn sm' + (c[i][1] ? " green" : "") + '" data-we="on" data-wi="' + i + '">' + (c[i][1] ? "Visível" : "Oculto") + '</button>' +
+        '<button class="btn sm" data-we="w" data-wi="' + i + '">' + (c[i][2] === 2 ? "Largo" : "Normal") + '</button>' +
+        '<button class="btn sm" data-we="up" data-wi="' + i + '">&#9650;</button><button class="btn sm" data-we="dn" data-wi="' + i + '">&#9660;</button></div>';
+    }
+    $("weList").innerHTML = h;
+  }
+  $("weList").addEventListener("click", function (e) {
+    var t = e.target, a = t.getAttribute && t.getAttribute("data-we"); if (!a) return;
+    var c = wgCfg(), i = +t.getAttribute("data-wi"), tmp;
+    if (a === "on") c[i][1] = c[i][1] ? 0 : 1;
+    else if (a === "w") c[i][2] = c[i][2] === 2 ? 1 : 2;
+    else if (a === "up" && i > 0) { tmp = c[i - 1]; c[i - 1] = c[i]; c[i] = tmp; }
+    else if (a === "dn" && i < c.length - 1) { tmp = c[i + 1]; c[i + 1] = c[i]; c[i] = tmp; }
+    store.set("widgets", c); weDraw();
+  }, false);
+  onTap($("weDone"), function () { go("home"); });
+  onTap($("weReset"), function () { store.set("widgets", WG_DEFAULT); weDraw(); });
+  mods.wedit = { enter: weDraw };
+
   /* ---------- relogio global (um so timer para tudo) ---------- */
   var lastSec = -1, lastBarMin = -1, lastWx = 0;
   function drawBar() {
@@ -1218,12 +1445,15 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     var d = new Date(), s = d.getSeconds();
     tm.check(); pm.check();
     if (current === "watch" || current === "pomo") drawTimers();
+    if (current === "home") wgFast();
     if (s === lastSec) return;
     lastSec = s;
     checkAlarms(d); checkSnoozes();
     if (current === "clock") drawClock();
+    if (current === "home") wgSecond(d);
     if (d.getMinutes() !== lastBarMin) {
       lastBarMin = d.getMinutes(); drawBar();
+      if (current === "home") wgMinute();
       if (!$("slide").className) setText($("slideClock"), pad(d.getHours()) + ":" + pad(d.getMinutes()));
     }
     if (now() - lastWx > 30 * 60000 && (current === "clock" || current === "home" || current === "weather")) { lastWx = now(); weatherMaybe(); }
