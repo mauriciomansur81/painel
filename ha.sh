@@ -48,14 +48,57 @@ printf '#!/data/data/com.termux/files/usr/bin/sh\ntermux-wake-lock\ncd ~/HomeAss
 chmod +x "$HOME/.termux/boot/iniciar-ha.sh"
 ok "inicio automatico configurado"
 
-# 6. O que ja esta salvo
+# 6. Painel do iPad servido pelo Home Assistant
+mkdir -p "$CONFIG/www"
+for f in index.html radio.html certificado.html; do
+  curl -sfL -o "$CONFIG/www/$f.novo" "${PAINEL_URL:-https://mauriciomansur81.github.io/painel}/$f" && mv "$CONFIG/www/$f.novo" "$CONFIG/www/$f" || erro "falhou o download do painel ($f)"
+done
+ok "painel do iPad copiado para o Home Assistant"
+
+# 7. Login automatico para aparelhos da rede de casa (o iPad nao precisa de senha)
+CFGY="$CONFIG/configuration.yaml"
+touch "$CFGY"
+if grep -q "trusted_networks" "$CFGY"; then
+  ok "login automatico ja estava ativo"
+elif grep -q "^homeassistant:" "$CFGY"; then
+  aviso "seu configuration.yaml ja tem 'homeassistant:'. Nao mexi. Mande um print para o Claude."
+else
+  cat >> "$CFGY" <<'YAML'
+
+# Painel do iPad: aparelhos da rede de casa entram sem senha
+homeassistant:
+  auth_providers:
+    - type: homeassistant
+    - type: trusted_networks
+      trusted_networks:
+        - 192.168.0.0/16
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 127.0.0.1
+YAML
+  ok "login automatico ativado para a rede de casa"
+fi
+
+# 8. O que ja esta salvo
 if [ -d "$CONFIG/.storage" ] && [ -n "$(ls -A "$CONFIG/.storage" 2>/dev/null)" ]; then
   ok "o Home Assistant esta salvando os dados ($(ls "$CONFIG/.storage" | wc -l) arquivos)"
 else
   aviso "ainda nao ha dados salvos. Depois de criar o usuario, rode este comando de novo para conferir."
 fi
 
+IP="$(ifconfig wlan0 2>/dev/null | awk '/inet /{print $2; exit}')"
+[ -n "$IP" ] || IP="192.168.68.137"
+
+# 9. Desliga o Home Assistant se ja estiver ligado (para recarregar)
+if pgrep -f "homeassistant --config" >/dev/null 2>&1; then
+  pkill -f "homeassistant --config"; sleep 8
+  ok "Home Assistant antigo desligado para recarregar"
+fi
+
 echo
+echo "=============================================="
+echo "  NO iPAD, abra no Safari:"
+echo "      http://$IP:8123/local/index.html"
 echo "=============================================="
 echo "  TUDO PRONTO. Ligando o Home Assistant agora."
 echo "  Espere uns 5 minutos e abra no Chrome:"

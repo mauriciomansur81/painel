@@ -200,6 +200,8 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
   <div id="caGrid"></div>
   <div style="clear:both;padding:6px 10px"><button class="btn" id="caCfgBtn">Configurar aparelhos</button></div>
   <div id="caCfg" class="hidden" style="padding:0 10px">
+    <div class="card" id="caHA"><h3>Interruptores do Home Assistant</h3><p class="muted small">Escolha o cômodo de cada um (cada cômodo vira um widget na tela inicial), troque o nome ou oculte os que não quer ver.</p><div id="haList"></div></div>
+    <div id="caVM">
     <div class="card">
       <h3>Conta do Voice Monkey</h3>
       <div class="field"><label>Token da API (fica guardado só neste iPad)</label><input class="inp wide" type="password" id="caTok" placeholder="Cole aqui o token" autocomplete="off" autocorrect="off" autocapitalize="off"></div>
@@ -217,6 +219,7 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
       <button class="btn blue" id="caSave">Salvar aparelho</button><button class="btn" id="caCancel">Limpar</button>
     </div>
     <div class="card"><h3>Aparelhos cadastrados</h3><div id="caList"></div></div>
+    </div>
   </div>
 </div>
 <!-- RELOGIO -->
@@ -1324,7 +1327,7 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
   var caDevs = store.get("casaDevs", []), caSt = store.get("casaSt", {}), caEdit = -1;
   function caTok() { return store.get("casaTok", ""); }
   function caDemo() { return !caTok() || !caDevs.length; }
-  function caList() { return caDevs.length ? caDevs : CA_DEMO; }
+  function caList() { if (HA) return haDevs(); return caDevs.length ? caDevs : CA_DEMO; }
   function caRoomOf(dv) { return dv.r || "Casa"; }
   function caRooms() { var L = caList(), out = [], seen = {}, i, r; for (i = 0; i < L.length; i++) { r = caRoomOf(L[i]); if (!seen[r]) { seen[r] = 1; out.push(r); } } return out; }
   function caSyncWG() {
@@ -1372,6 +1375,7 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
   }
   function caDraw() {
     if (current !== "casa") return;
+    if (HA) { haDraw(); return; }
     var L = caList(), h = "", i, j, dv, b = "";
     if (!caTok()) b = "Modo demonstração: os botões só mudam na tela. Para controlar a casa de verdade, toque em <b>Configurar aparelhos</b>.";
     else if (!caDevs.length) b = "Token salvo. Agora cadastre seus aparelhos em <b>Configurar aparelhos</b>.";
@@ -1388,12 +1392,31 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     }
     $("caGrid").innerHTML = h;
   }
+  function haDraw() {
+    var L = haDevs(), R = caRooms(), h = "", i, ri, dv, b, d = new Date(haLast);
+    b = haErr ? "⚠ " + esc(haErr) : !haLast ? "Conectando ao Home Assistant..." : "";
+    $("caBanner").innerHTML = (b ? '<div class="cbanner">' + b + "</div>" : "") + (haLast ? '<div class="muted small" style="margin:0 0 8px 12px">Atualizado às ' + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()) + "</div>" : "");
+    for (ri = 0; ri < R.length; ri++) {
+      h += '<div class="caRoomH">' + esc(R[ri]) + ' <button class="btn sm green" data-har="1_' + esc(R[ri]) + '">Ligar tudo</button><button class="btn sm" data-har="0_' + esc(R[ri]) + '">Desligar tudo</button></div>';
+      for (i = 0; i < L.length; i++) {
+        dv = L[i]; if (dv.r !== R[ri]) continue;
+        h += '<div class="dv tap' + (dv.on ? " lit" : "") + '" data-hat="' + esc(dv.id) + '"' + (dv.un ? ' style="opacity:.45"' : "") + '><span class="ic">' + esc(dv.ic) + '</span><span class="nm">' + esc(dv.n) + '</span><span class="st">' + (dv.un ? "indisponível" : dv.on ? "Ligada" : "Desligada") + '</span><span class="btn ' + (dv.on ? "" : "green") + '" style="min-width:160px">' + (dv.un ? "—" : dv.on ? "Desligar" : "Ligar") + "</span></div>";
+      }
+    }
+    $("caGrid").innerHTML = h || '<p class="muted" style="margin-left:12px">Nenhum interruptor ainda.</p>';
+  }
+  function haTap(id) {
+    var L = haDevs(), i; for (i = 0; i < L.length; i++) if (L[i].id === id) { if (L[i].un) { toast(L[i].n + " está indisponível agora."); return; } haSet([id], !L[i].on); return; }
+  }
+  function haRoomTap(v) { var on = v.charAt(0) === "1", room = v.substr(2), ids = haRoomIds(room); if (ids.length) haSet(ids, on); }
+  delegate($("caGrid"), "data-hat", haTap);
+  delegate($("caGrid"), "data-har", haRoomTap);
   function caClick(v) { var p = String(v).split("_"); caSend(+p[0], +p[1]); }
   delegate($("caGrid"), "data-ca", caClick);
   onTap($("caCfgBtn"), function () {
     var c = $("caCfg"), open = c.className.indexOf("hidden") >= 0;
     c.className = open ? "" : "hidden"; this.innerHTML = open ? "Fechar configuração" : "Configurar aparelhos";
-    if (open) { caFormReset(); caCfgList(); $("caTok").value = caTok(); }
+    if (open) { if (HA) haCfgList(); else { caFormReset(); caCfgList(); $("caTok").value = caTok(); } }
   });
   onTap($("caTokSave"), function () { store.set("casaTok", $("caTok").value.replace(/\s+/g, "")); toast(caTok() ? "Token salvo neste iPad." : "Token removido: modo demonstração."); caDraw(); });
   onTap($("caTokShow"), function () { var t = $("caTok"); t.type = t.type === "password" ? "text" : "password"; this.innerHTML = t.type === "password" ? "Mostrar" : "Ocultar"; });
@@ -1461,8 +1484,134 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     }
     store.set("casaDevs", caDevs); caCfgList(); caDraw(); caWgAll();
   });
-  mods.casa = { enter: caDraw };
+  mods.casa = { enter: function () { caDraw(); if (HA) haPoll(true); } };
 
+  /* ---------- casa: modo Home Assistant (painel servido pelo HA em /local/) ---------- */
+  var HA = location.pathname.indexOf("/local/") === 0 || /[?&]ha=1/.test(location.search);
+  var haEnt = store.get("haCache", []), haCfg = store.get("haCfg", {}), haTok = "", haTokExp = 0, haErr = "", haLast = 0, haTimer = null, haTry = 0;
+  function haCid() { return location.protocol + "//" + location.host + "/"; }
+  function haXhr(method, path, body, ctype, cb) {
+    var x = new XMLHttpRequest();
+    x.open(method, path, true);
+    if (path.indexOf("/api/") === 0 && haTok) x.setRequestHeader("Authorization", "Bearer " + haTok);
+    if (ctype) x.setRequestHeader("Content-Type", ctype);
+    x.timeout = 12000;
+    x.onreadystatechange = function () { if (x.readyState === 4) cb(x.status, x.responseText); };
+    x.ontimeout = function () { cb(0, ""); };
+    try { x.send(body || null); } catch (e) { cb(0, ""); }
+  }
+  function haJSON(t) { try { return JSON.parse(t); } catch (e) { return null; } }
+  function haForm(o) { var a = [], k; for (k in o) if (o.hasOwnProperty(k)) a.push(encodeURIComponent(k) + "=" + encodeURIComponent(o[k])); return a.join("&"); }
+  function haGotToken(st, tx, cb) {
+    var j = haJSON(tx);
+    if (st !== 200 || !j || !j.access_token) { cb(false); return; }
+    haTok = j.access_token; haTokExp = now() + ((j.expires_in || 1800) - 120) * 1000;
+    if (j.refresh_token) store.set("haRefresh", j.refresh_token);
+    cb(true);
+  }
+  function haFlow(cb) {
+    haXhr("POST", "/auth/login_flow", JSON.stringify({ client_id: haCid(), handler: ["trusted_networks", null], redirect_uri: haCid() }), "application/json", function (st, tx) {
+      var j = haJSON(tx);
+      if (st !== 200 || !j) { haErr = "O login automático não está ativo no Home Assistant (rode o comando de instalação do painel)."; cb(false); return; }
+      function code(c) { haXhr("POST", "/auth/token", haForm({ grant_type: "authorization_code", code: c, client_id: haCid() }), "application/x-www-form-urlencoded", function (s2, t2) { haGotToken(s2, t2, cb); }); }
+      if (j.type === "create_entry") { code(j.result); return; }
+      var uid = "", sc = j.data_schema || [], i, op;
+      for (i = 0; i < sc.length; i++) if (sc[i].name === "user") { op = sc[i].options; if (op && op.length) uid = op[0][0] || op[0]; else if (op) for (var k in op) if (op.hasOwnProperty(k)) { uid = k; break; } }
+      if (!uid) { haErr = "Não achei o usuário do Home Assistant para entrar."; cb(false); return; }
+      haXhr("POST", "/auth/login_flow/" + j.flow_id, JSON.stringify({ client_id: haCid(), user: uid }), "application/json", function (s3, t3) {
+        var r = haJSON(t3);
+        if (s3 === 200 && r && r.type === "create_entry") code(r.result);
+        else { haErr = "O Home Assistant recusou o login automático."; cb(false); }
+      });
+    });
+  }
+  function haAuth(cb) {
+    if (haTok && now() < haTokExp) { cb(true); return; }
+    var rt = store.get("haRefresh", "");
+    if (!rt) { haFlow(cb); return; }
+    haXhr("POST", "/auth/token", haForm({ grant_type: "refresh_token", refresh_token: rt, client_id: haCid() }), "application/x-www-form-urlencoded", function (st, tx) {
+      haGotToken(st, tx, function (ok) { if (ok) cb(true); else { store.set("haRefresh", ""); haFlow(cb); } });
+    });
+  }
+  var HA_TPL = '[{% for s in (states.switch|list) + (states.light|list) %}{{ {"id": s.entity_id, "n": s.name, "s": s.state}|tojson }}{{ "," if not loop.last }}{% endfor %}]';
+  function haWanted() { return current === "casa" || current === "home"; }
+  function haPoll(force) {
+    if (haTimer) { clearTimeout(haTimer); haTimer = null; }
+    if (!HA) return;
+    if (!force && (document.hidden || !haWanted())) { haTimer = setTimeout(haPoll, 3000); return; }
+    haAuth(function (ok) {
+      if (!ok) { haAfter(false); return; }
+      haXhr("POST", "/api/template", JSON.stringify({ template: HA_TPL }), "application/json", function (st, tx) {
+        var j = haJSON(tx);
+        if (st === 401) { haTok = ""; haErr = "Sessão expirada, entrando de novo..."; haAfter(false); return; }
+        if (st !== 200 || !j) { haErr = st ? "O Home Assistant respondeu com erro " + st + "." : "Sem resposta do Home Assistant. O S9 está ligado e com o Termux aberto?"; haAfter(false); return; }
+        var rooms0 = caRooms().join("|");
+        haEnt = j; haErr = ""; haLast = now(); store.set("haCache", haEnt);
+        if (caRooms().join("|") !== rooms0 && current === "home") wgBuild();
+        haAfter(true);
+      });
+    });
+  }
+  function haAfter(ok) {
+    haTry = ok ? 0 : haTry + 1;
+    caDraw(); caWgAll();
+    haTimer = setTimeout(haPoll, ok ? 3000 : Math.min(30000, 3000 * haTry));
+  }
+  function haGuess(n) {
+    var s = n.toLowerCase();
+    if (/matheus/.test(s)) return "Quarto do Matheus";
+    if (/quarto/.test(s)) return "Quarto";
+    if (/game/.test(s)) return "Game";
+    if (/sala|tv|buffet/.test(s)) return "Sala";
+    if (/cozinha/.test(s)) return "Cozinha";
+    return "Outros";
+  }
+  function haIcon(n) { var s = n.toLowerCase(); if (/tv/.test(s)) return "📺"; if (/game/.test(s)) return "🎮"; if (/abajur/.test(s)) return "🛋"; if (/led/.test(s)) return "✨"; return "💡"; }
+  function haDevs() {
+    var out = [], i, e, c;
+    for (i = 0; i < haEnt.length; i++) {
+      e = haEnt[i]; c = haCfg[e.id] || {};
+      if (c.h) continue;
+      out.push({ n: c.n || e.n, r: c.r || haGuess(e.n), ic: haIcon(e.n), t: "ha", id: e.id, on: e.s === "on", un: e.s === "unavailable" || e.s === "unknown" });
+    }
+    var RK = ["Sala", "Quarto", "Quarto do Matheus", "Game", "Cozinha"];
+    function rk(r) { var i2 = RK.indexOf(r); return r === "Outros" ? 99 : i2 < 0 ? 50 : i2; }
+    out.sort(function (a, b) { var x = rk(a.r) - rk(b.r); if (x) return x; if (a.r !== b.r) return a.r < b.r ? -1 : 1; return a.n < b.n ? -1 : a.n > b.n ? 1 : 0; });
+    return out;
+  }
+  function haSet(ids, on) {
+    var i, j;
+    for (i = 0; i < ids.length; i++) for (j = 0; j < haEnt.length; j++) if (haEnt[j].id === ids[i] && haEnt[j].s !== "unavailable") haEnt[j].s = on ? "on" : "off";
+    caDraw(); caWgAll();
+    var groups = {}, d;
+    for (i = 0; i < ids.length; i++) { d = ids[i].split(".")[0]; (groups[d] = groups[d] || []).push(ids[i]); }
+    haAuth(function (ok) {
+      if (!ok) { toast(haErr || "Sem conexão com o Home Assistant."); return; }
+      for (d in groups) if (groups.hasOwnProperty(d)) haXhr("POST", "/api/services/" + d + "/" + (on ? "turn_on" : "turn_off"), JSON.stringify({ entity_id: groups[d] }), "application/json", function (st) {
+        if (st !== 200) toast("Não consegui mandar o comando (erro " + st + ").");
+        setTimeout(function () { haPoll(true); }, 700);
+      });
+    });
+  }
+  function haRoomIds(room) { var L = haDevs(), o = [], i; for (i = 0; i < L.length; i++) if (L[i].r === room && !L[i].un) o.push(L[i].id); return o; }
+  function haCfgList() {
+    var h = "", i, e, c, R = caRooms().join(", ");
+    for (i = 0; i < haEnt.length; i++) {
+      e = haEnt[i]; c = haCfg[e.id] || {};
+      h += '<div class="row"' + (c.h ? ' style="color:#666"' : "") + ">" + esc(c.n || e.n) + ' <span class="muted small">' + esc(c.r || haGuess(e.n)) + '</span><span class="r"><button class="btn sm" data-hae="r_' + i + '">Cômodo</button><button class="btn sm" data-hae="n_' + i + '">Nome</button><button class="btn sm' + (c.h ? "" : " green") + '" data-hae="h_' + i + '">' + (c.h ? "Oculto" : "Visível") + "</button></span></div>";
+    }
+    $("haList").innerHTML = (h || '<p class="muted">Nenhum interruptor encontrado ainda.</p>') + (R ? '<p class="muted small">Cômodos atuais: ' + esc(R) + "</p>" : "");
+  }
+  delegate($("haList"), "data-hae", function (v) {
+    var p = v.split("_"), e = haEnt[+p[1]], c = haCfg[e.id] || {}, t;
+    if (p[0] === "r") { t = window.prompt("Em qual cômodo fica \"" + (c.n || e.n) + "\"?", c.r || haGuess(e.n)); if (t === null) return; c.r = t.replace(/^\s+|\s+$/g, ""); }
+    else if (p[0] === "n") { t = window.prompt("Nome que aparece no painel:", c.n || e.n); if (t === null) return; c.n = t.replace(/^\s+|\s+$/g, ""); }
+    else c.h = !c.h;
+    haCfg[e.id] = c; store.set("haCfg", haCfg); haCfgList(); caDraw();
+  });
+
+  if (HA) setTimeout(function () { haPoll(true); }, 500);
+  if (HA) { $("caVM").className = "hidden"; $("caCfgBtn").innerHTML = "Configurar cômodos"; } else $("caHA").className = "hidden";
   /* ---------- widgets na tela inicial ---------- */
   var WG = {
     clock: { n: "Relógio", w: 2, go: "clock" },
@@ -1538,6 +1687,8 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
   }
   delegate($("wgArea"), "data-wgo", function (m) { go(m); });
   delegate($("wgArea"), "data-wca", caClick);
+  delegate($("wgArea"), "data-wha", haTap);
+  delegate($("wgArea"), "data-whr", haRoomTap);
   delegate($("wgArea"), "data-wli", function (i) { var L = lists[0]; L.i[+i].c = !L.i[+i].c; saveLists(); wgUpd("list"); });
   delegate($("wgArea"), "data-wal", function (i) { alarms[+i].on = !alarms[+i].on; store.set("alarms", alarms); wgUpd("alarm"); wgUpd("clock"); });
   function wgListAdd() {
@@ -1602,10 +1753,15 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
       var CL = caList(), dv2, room = id.substr(2), wide = $(wgEl(id)).className.indexOf("w2") >= 0;
       for (i = 0; i < CL.length; i++) {
         dv2 = CL[i]; if (caRoomOf(dv2) !== room) continue;
+        if (dv2.t === "ha") {
+          h += '<div class="wgDv"' + (dv2.un ? ' style="opacity:.45"' : "") + '><span class="r"><button class="btn' + (dv2.on ? "" : " green") + '" data-wha="' + esc(dv2.id) + '">' + (dv2.un ? "—" : dv2.on ? "Desligar" : "Ligar") + '</button></span><span class="nmw"><span class="e">' + esc(dv2.ic) + "</span>" + (dv2.on ? '<span style="color:#e9c46a">' + esc(dv2.n) + "</span>" : esc(dv2.n)) + "</span></div>";
+          continue;
+        }
         h += '<div class="wgDv"><span class="r">';
         for (j = 0; j < dv2.a.length && j < 2; j++) h += '<button class="btn' + (caIsOn(dv2.a[j].l) ? " green" : "") + '" data-wca="' + i + "_" + j + '">' + esc(dv2.a[j].l) + "</button>";
         h += '</span><span class="nmw"><span class="e">' + esc(dv2.ic) + "</span>" + (caLit(dv2) ? '<span style="color:#e9c46a">' + esc(dv2.n) + "</span>" : esc(dv2.n)) + (wide ? '<span class="s">' + caStateTxt(dv2) + "</span>" : "") + "</span></div>";
       }
+      if (HA && h.split('class="wgDv"').length > 2) h = '<div class="wgDv"><span class="r"><button class="btn green" data-whr="1_' + esc(room) + '">Tudo</button><button class="btn" data-whr="0_' + esc(room) + '">Apagar</button></span><span class="nmw"><span class="e">🏠</span><span class="muted">Todas</span></span></div>' + h;
       setText($(wgEl(id) + "b"), h || '<p class="muted">Nenhum aparelho neste cômodo.</p>');
     } else if (id === "photos") {
       wgPhoto();
