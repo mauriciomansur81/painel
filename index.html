@@ -75,7 +75,7 @@ table.calS td.today { background: #2a6fc9; border-radius: 6px; font-weight: bold
 table.calS td.hol { color: #e9a23b; }
 table.calS td.ev { color: #6fb8ff; font-weight: bold; }
 #dock { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #1c1c1c; border-top: 1px solid #333; z-index: 6; white-space: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; text-align: center; }
-#dock a { display: inline-block; width: 6.25%; overflow: hidden; text-overflow: ellipsis; text-align: center; color: #aaa; font-size: 10px; padding-top: 8px; vertical-align: top; }
+#dock a { display: inline-block; width: 5.88%; overflow: hidden; text-overflow: ellipsis; text-align: center; color: #aaa; font-size: 10px; padding-top: 8px; vertical-align: top; }
 #dock a span { display: block; font-size: 34px; line-height: 44px; }
 .tile { display: inline-block; width: 236px; height: 150px; margin: 0 0 14px 10px; background: #1e1e1e; border: 1px solid #2c2c2c; border-radius: 16px; text-align: center; vertical-align: top; color: #eee; text-decoration: none; }
 .tile .ic { display: block; font-size: 58px; line-height: 92px; height: 92px; }
@@ -159,6 +159,22 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
 .dice { display: inline-block; width: 120px; height: 120px; line-height: 120px; font-size: 70px; background: #eee; color: #111; border-radius: 18px; margin: 10px; text-align: center; }
 .tbl td { padding: 6px 10px; border-bottom: 1px solid #262626; font-size: 18px; vertical-align: top; }
 .tbl td:first-child { color: #6fb8ff; white-space: nowrap; font-weight: bold; }
+/* casa */
+.dv { display: inline-block; width: 236px; min-height: 236px; margin: 0 0 14px 10px; background: #1e1e1e; border: 1px solid #2c2c2c; border-radius: 16px; text-align: center; vertical-align: top; padding: 10px 8px; }
+.dv.lit { border-color: #c9a23a; background: #2a2618; }
+.dv .ic { display: block; font-size: 54px; line-height: 70px; }
+.dv .nm { display: block; font-size: 21px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dv .st { display: block; font-size: 15px; color: #888; height: 20px; margin-bottom: 6px; }
+.dv .btn { font-size: 18px; padding: 10px 12px; margin: 3px; min-width: 96px; }
+.cbanner { background: #2a2618; border: 1px solid #5a4a1a; color: #e9c46a; border-radius: 10px; padding: 10px 14px; font-size: 18px; margin: 0 0 14px 10px; }
+.wgDv { padding: 4px 2px; border-bottom: 1px solid #262626; font-size: 19px; white-space: nowrap; overflow: hidden; height: 47px; line-height: 38px; }
+#wg_casa .wgBd { padding-top: 2px; }
+.wgDv .e { font-size: 26px; display: inline-block; width: 36px; text-align: center; vertical-align: middle; }
+.wgDv .s { color: #888; font-size: 15px; margin-left: 6px; }
+.wgDv .r { float: right; }
+.wgDv .btn { font-size: 16px; padding: 8px 12px; margin: 0 0 0 6px; line-height: 1.1; }
+.caAct { margin: 4px 0; }
+.caAct .inp { font-size: 18px; padding: 8px 10px; }
 </style>
 </head>
 <body>
@@ -173,6 +189,30 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
   <p><button class="btn blue" id="weDone">Concluir</button><button class="btn" id="weReset">Restaurar padrão</button></p>
 </div>
 
+<!-- CASA -->
+<div class="page" id="p-casa">
+  <div id="caBanner"></div>
+  <div id="caGrid"></div>
+  <div style="clear:both;padding:6px 10px"><button class="btn" id="caCfgBtn">Configurar aparelhos</button></div>
+  <div id="caCfg" class="hidden" style="padding:0 10px">
+    <div class="card">
+      <h3>Conta do Voice Monkey</h3>
+      <div class="field"><label>Token da API (fica guardado só neste iPad)</label><input class="inp wide" type="password" id="caTok" placeholder="Cole aqui o token" autocomplete="off" autocorrect="off" autocapitalize="off"></div>
+      <button class="btn blue" id="caTokSave" style="margin-top:26px">Salvar</button><button class="btn" id="caTokShow" style="margin-top:26px">Mostrar</button>
+      <div class="muted small">Sem token, o painel funciona em modo demonstração: os botões mudam na tela, mas nada é enviado para a Alexa.</div>
+    </div>
+    <div class="card">
+      <h3 id="caFormTitle">Adicionar aparelho</h3>
+      <div class="field"><label>Nome</label><input class="inp" id="caName" style="width:260px" placeholder="Luz da sala"></div>
+      <div class="field"><label>Tipo</label><select class="inp" id="caType"></select></div>
+      <div class="field"><label>Ícone</label><select class="inp" id="caIcon"></select></div>
+      <div class="muted small" style="margin:6px 0">Para cada botão, escreva o nome que aparece no painel e o ID do botão virtual criado no Voice Monkey (ex.: <b>luz-sala-liga</b>). Deixe em branco os que não usar.</div>
+      <div id="caActs"></div>
+      <button class="btn blue" id="caSave">Salvar aparelho</button><button class="btn" id="caCancel">Limpar</button>
+    </div>
+    <div class="card"><h3>Aparelhos cadastrados</h3><div id="caList"></div></div>
+  </div>
+</div>
 <!-- RELOGIO -->
 <div class="page" id="p-clock"><div id="clockBox" class="tap">
   <div><span id="clkTime">--:--</span><span id="clkSec">:--</span></div>
@@ -414,7 +454,7 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
 
   /* ---------- navegacao ---------- */
   var MODS = [
-    ["clock", "🕐", "Relógio"], ["weather", "⛅", "Clima"], ["calendar", "📅", "Calendário"], ["alarm", "⏰", "Alarme"],
+    ["clock", "🕐", "Relógio"], ["casa", "🏠", "Casa"], ["weather", "⛅", "Clima"], ["calendar", "📅", "Calendário"], ["alarm", "⏰", "Alarme"],
     ["watch", "⏱", "Cronômetro e timer"], ["pomo", "🍅", "Pomodoro"], ["notes", "📝", "Notas"], ["todo", "✅", "Listas"],
     ["med", "🏥", "Calculadoras médicas"], ["calc", "🔢", "Calculadora"], ["conv", "📏", "Conversor"], ["draw", "🎨", "Desenho"],
     ["photos", "📷", "Porta-retratos"], ["radio", "📻", "Rádio"], ["luck", "🎲", "Sorteio"], ["settings", "⚙", "Ajustes"]
@@ -1253,9 +1293,151 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
   }
 
 
+  /* ---------- casa (Alexa via Voice Monkey) ---------- */
+  var CA_TYPES = [
+    ["luz", "Lâmpada", "💡", ["Ligar", "Desligar"]],
+    ["ar", "Ar-condicionado", "❄", ["Ligar", "Desligar", "22°", "25°"]],
+    ["tomada", "Tomada / aparelho", "🔌", ["Ligar", "Desligar"]],
+    ["tv", "TV", "📺", ["Ligar", "Desligar"]],
+    ["ventilador", "Ventilador", "🌀", ["Ligar", "Desligar"]],
+    ["cortina", "Cortina / portão", "🚪", ["Abrir", "Fechar"]],
+    ["cena", "Cena / rotina", "✨", ["Ativar"]]
+  ];
+  var CA_ICONS = ["💡", "🛋", "🛏", "🍳", "🚿", "❄", "🔥", "🔌", "📺", "🌀", "🚪", "🌙", "☀", "✨", "🎵", "🔒", "🌱"];
+  var CA_DEMO = [
+    { n: "Luz da sala", ic: "💡", t: "luz", a: [{ l: "Ligar", d: "" }, { l: "Desligar", d: "" }] },
+    { n: "Luz do quarto", ic: "🛏", t: "luz", a: [{ l: "Ligar", d: "" }, { l: "Desligar", d: "" }] },
+    { n: "Ar do quarto", ic: "❄", t: "ar", a: [{ l: "Ligar", d: "" }, { l: "Desligar", d: "" }, { l: "22°", d: "" }, { l: "25°", d: "" }] },
+    { n: "Luz da cozinha", ic: "🍳", t: "luz", a: [{ l: "Ligar", d: "" }, { l: "Desligar", d: "" }] },
+    { n: "TV", ic: "📺", t: "tv", a: [{ l: "Ligar", d: "" }, { l: "Desligar", d: "" }] },
+    { n: "Boa noite", ic: "🌙", t: "cena", a: [{ l: "Ativar", d: "" }] }
+  ];
+  var caDevs = store.get("casaDevs", []), caSt = store.get("casaSt", {}), caEdit = -1;
+  function caTok() { return store.get("casaTok", ""); }
+  function caDemo() { return !caTok() || !caDevs.length; }
+  function caList() { return caDevs.length ? caDevs : CA_DEMO; }
+  function caAgo(t) {
+    var m = Math.floor((now() - t) / 60000);
+    if (m < 1) return "agora"; if (m < 60) return "há " + m + " min";
+    var d = new Date(t); return pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function caIsOn(lbl) { return /^(ligar|abrir|ativar|\d)/i.test(lbl); }
+  function caStateTxt(dv) {
+    var s = caSt[dv.n]; if (!s) return "";
+    return (s.ok === false ? "⚠ " : "") + s.l + " · " + caAgo(s.t);
+  }
+  function caLit(dv) { var s = caSt[dv.n]; return s && s.ok !== false && caIsOn(s.l) && dv.t !== "cena"; }
+  function caSend(i, j) {
+    var dv = caList()[i], act = dv.a[j], key = dv.n;
+    function done(ok, msg) {
+      caSt[key] = { l: act.l, t: now(), ok: ok }; store.set("casaSt", caSt);
+      if (msg) toast(msg);
+      caDraw(); wgUpd("casa");
+    }
+    if (caDemo() || !act.d) { done(true, caDemo() ? "Demonstração: " + dv.n + " → " + act.l + " (nada foi enviado)" : "Este botão ainda não tem ID do Voice Monkey."); return; }
+    var x = new XMLHttpRequest(), url = "https://api-v3.voicemonkey.io/trigger?token=" + encodeURIComponent(caTok()) + "&device=" + encodeURIComponent(act.d);
+    x.open("GET", url, true);
+    x.timeout = 12000;
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      if (x.status >= 200 && x.status < 300) done(true, "✓ " + dv.n + ": " + act.l);
+      else if (x.status === 0) done(true, dv.n + ": " + act.l + " enviado. Se nada acontecer, veja Ajustes > Instalar certificado.");
+      else {
+        var m = "erro " + x.status;
+        try { var j2 = JSON.parse(x.responseText); if (j2.error) m = j2.error; else if (j2.message) m = j2.message; } catch (e) {}
+        if (x.status === 401 || x.status === 403) m = "token inválido";
+        if (x.status === 429) m = "limite de comandos atingido";
+        done(false, "Falhou (" + dv.n + "): " + m);
+      }
+    };
+    x.ontimeout = function () { done(false, "Sem resposta da internet. Tente de novo."); };
+    try { x.send(); } catch (e) { done(false, "Não foi possível enviar."); }
+  }
+  function caDraw() {
+    if (current !== "casa") return;
+    var L = caList(), h = "", i, j, dv, b = "";
+    if (!caTok()) b = "Modo demonstração: os botões só mudam na tela. Para controlar a casa de verdade, toque em <b>Configurar aparelhos</b>.";
+    else if (!caDevs.length) b = "Token salvo. Agora cadastre seus aparelhos em <b>Configurar aparelhos</b>.";
+    $("caBanner").innerHTML = b ? '<div class="cbanner">' + b + "</div>" : "";
+    for (i = 0; i < L.length; i++) {
+      dv = L[i];
+      h += '<div class="dv' + (caLit(dv) ? " lit" : "") + '"><span class="ic">' + esc(dv.ic) + '</span><span class="nm">' + esc(dv.n) + '</span><span class="st">' + caStateTxt(dv) + "</span>";
+      for (j = 0; j < dv.a.length; j++) h += '<button class="btn ' + (caIsOn(dv.a[j].l) ? "green" : "") + '" data-ca="' + i + "_" + j + '">' + esc(dv.a[j].l) + "</button>";
+      h += "</div>";
+    }
+    $("caGrid").innerHTML = h;
+  }
+  function caClick(v) { var p = String(v).split("_"); caSend(+p[0], +p[1]); }
+  delegate($("caGrid"), "data-ca", caClick);
+  onTap($("caCfgBtn"), function () {
+    var c = $("caCfg"), open = c.className.indexOf("hidden") >= 0;
+    c.className = open ? "" : "hidden"; this.innerHTML = open ? "Fechar configuração" : "Configurar aparelhos";
+    if (open) { caFormReset(); caCfgList(); $("caTok").value = caTok(); }
+  });
+  onTap($("caTokSave"), function () { store.set("casaTok", $("caTok").value.replace(/\s+/g, "")); toast(caTok() ? "Token salvo neste iPad." : "Token removido: modo demonstração."); caDraw(); });
+  onTap($("caTokShow"), function () { var t = $("caTok"); t.type = t.type === "password" ? "text" : "password"; this.innerHTML = t.type === "password" ? "Mostrar" : "Ocultar"; });
+  (function () {
+    var h = "", i;
+    for (i = 0; i < CA_TYPES.length; i++) h += '<option value="' + CA_TYPES[i][0] + '">' + CA_TYPES[i][1] + "</option>";
+    $("caType").innerHTML = h; h = "";
+    for (i = 0; i < CA_ICONS.length; i++) h += "<option>" + CA_ICONS[i] + "</option>";
+    $("caIcon").innerHTML = h;
+  })();
+  function caType(k) { for (var i = 0; i < CA_TYPES.length; i++) if (CA_TYPES[i][0] === k) return CA_TYPES[i]; return CA_TYPES[0]; }
+  function caActsDraw(acts) {
+    var h = "", i, a;
+    for (i = 0; i < 4; i++) {
+      a = acts[i] || { l: "", d: "" };
+      h += '<div class="caAct">Botão ' + (i + 1) + ': <input class="inp" id="caL' + i + '" style="width:150px" placeholder="Nome" value="' + esc(a.l) + '"> ID: <input class="inp" id="caD' + i + '" style="width:300px" placeholder="id-no-voice-monkey" autocapitalize="off" autocorrect="off" value="' + esc(a.d) + '"></div>';
+    }
+    $("caActs").innerHTML = h;
+  }
+  function caTypeDefaults() {
+    var t = caType($("caType").value), a = [], i;
+    for (i = 0; i < t[3].length; i++) a.push({ l: t[3][i], d: "" });
+    $("caIcon").value = t[2]; caActsDraw(a);
+  }
+  $("caType").addEventListener("change", function () { if (caEdit < 0) caTypeDefaults(); }, false);
+  function caFormReset() { caEdit = -1; $("caFormTitle").innerHTML = "Adicionar aparelho"; $("caName").value = ""; $("caType").value = "luz"; caTypeDefaults(); }
+  onTap($("caCancel"), caFormReset);
+  onTap($("caSave"), function () {
+    var n = $("caName").value.replace(/^\s+|\s+$/g, ""), a = [], i, l, d;
+    if (!n) { toast("Dê um nome ao aparelho."); return; }
+    for (i = 0; i < 4; i++) {
+      l = $("caL" + i).value.replace(/^\s+|\s+$/g, ""); d = $("caD" + i).value.replace(/\s+/g, "");
+      if (l) a.push({ l: l, d: d });
+    }
+    if (!a.length) { toast("Preencha pelo menos um botão."); return; }
+    var dv = { n: n, ic: $("caIcon").value, t: $("caType").value, a: a };
+    if (caEdit >= 0) caDevs[caEdit] = dv; else caDevs.push(dv);
+    store.set("casaDevs", caDevs); toast("Aparelho salvo."); caFormReset(); caCfgList(); caDraw(); wgUpd("casa");
+  });
+  function caCfgList() {
+    var h = "", i, j, dv, ids;
+    for (i = 0; i < caDevs.length; i++) {
+      dv = caDevs[i]; ids = [];
+      for (j = 0; j < dv.a.length; j++) ids.push(esc(dv.a[j].l) + (dv.a[j].d ? "" : " (sem ID)"));
+      h += '<div class="row">' + esc(dv.ic) + " " + esc(dv.n) + ' <span class="muted small">' + ids.join(", ") + '</span><span class="r"><button class="btn sm" data-cae="up_' + i + '">&#9650;</button><button class="btn sm" data-cae="ed_' + i + '">Editar</button><button class="btn sm red" data-cae="rm_' + i + '">Apagar</button></span></div>';
+    }
+    $("caList").innerHTML = h || '<p class="muted">Nenhum ainda. Enquanto estiver vazio, a tela mostra aparelhos de exemplo.</p>';
+  }
+  delegate($("caList"), "data-cae", function (v) {
+    var p = v.split("_"), i = +p[1], t;
+    if (p[0] === "rm") { if (!window.confirm("Apagar " + caDevs[i].n + "?")) return; caDevs.splice(i, 1); }
+    else if (p[0] === "up") { if (i === 0) return; t = caDevs[i - 1]; caDevs[i - 1] = caDevs[i]; caDevs[i] = t; }
+    else if (p[0] === "ed") {
+      var dv = caDevs[i]; caEdit = i; $("caFormTitle").innerHTML = "Editar " + esc(dv.n);
+      $("caName").value = dv.n; $("caType").value = dv.t || "luz"; $("caIcon").value = dv.ic; caActsDraw(dv.a);
+      $("caName").focus(); return;
+    }
+    store.set("casaDevs", caDevs); caCfgList(); caDraw(); wgUpd("casa");
+  });
+  mods.casa = { enter: caDraw };
+
   /* ---------- widgets na tela inicial ---------- */
   var WG = {
     clock: { n: "Relógio", w: 2, go: "clock" },
+    casa: { n: "Casa", w: 2, go: "casa" },
     weather: { n: "Clima", w: 1, go: "weather" },
     agenda: { n: "Próximos eventos", w: 1, go: "calendar" },
     list: { n: "Lista", w: 1, go: "todo" },
@@ -1266,18 +1448,19 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     month: { n: "Calendário do mês", w: 1, go: "calendar" },
     pomo: { n: "Pomodoro", w: 1, go: "pomo" }
   };
-  var WG_DEFAULT = [["clock", 1, 2], ["weather", 1, 1], ["agenda", 1, 1], ["list", 1, 1], ["timer", 1, 1], ["photos", 1, 2], ["notes", 1, 1], ["alarm", 0, 1], ["month", 0, 1], ["pomo", 0, 1]];
+  var WG_DEFAULT = [["clock", 1, 2], ["weather", 1, 1], ["casa", 1, 2], ["agenda", 1, 1], ["list", 1, 1], ["timer", 1, 1], ["photos", 1, 2], ["notes", 1, 1], ["alarm", 0, 1], ["month", 0, 1], ["pomo", 0, 1]];
   function wgCfg() {
     var c = store.get("widgets", null), seen = {}, i, out = [];
     if (!c) c = WG_DEFAULT;
     for (i = 0; i < c.length; i++) if (WG[c[i][0]] && !seen[c[i][0]]) { seen[c[i][0]] = 1; out.push(c[i]); }
-    for (i = 0; i < WG_DEFAULT.length; i++) if (!seen[WG_DEFAULT[i][0]]) out.push([WG_DEFAULT[i][0], 0, WG_DEFAULT[i][2]]);
+    for (i = 0; i < WG_DEFAULT.length; i++) if (!seen[WG_DEFAULT[i][0]]) { if (WG_DEFAULT[i][0] === "casa") out.splice(Math.min(1, out.length), 0, ["casa", 1, 2]); else out.push([WG_DEFAULT[i][0], 0, WG_DEFAULT[i][2]]); }
     return out;
   }
   var wgOn = {}, wgPhI = 0, wgPhBuf = 0, wgPhT = 0;
   function wgBody(id) {
     if (id === "clock") return '<div class="wgClk"><span id="w_time"></span><span id="w_sec"></span></div><div id="w_date" class="wgBig"></div><div id="w_sub" class="muted" style="font-size:20px;margin-top:6px"></div>';
     if (id === "weather") return '<div id="w_wx"></div>';
+    if (id === "casa") return '<div id="w_ca"></div>';
     if (id === "agenda") return '<div id="w_ag"></div>';
     if (id === "list") return '<div id="w_ls"></div><div class="wgAdd"><input class="inp" id="w_lsIn" placeholder="Adicionar..."><button class="btn sm blue" id="w_lsAdd">+</button></div>';
     if (id === "timer") return '<div class="wgNum" id="w_tm"></div><div class="center"><button class="btn sm" data-wtm="60">1</button><button class="btn sm" data-wtm="300">5</button><button class="btn sm" data-wtm="600">10</button><button class="btn sm" data-wtm="900">15</button><br><button class="btn green" id="w_tmGo">Iniciar</button><button class="btn red" id="w_tmRs">Zerar</button></div>';
@@ -1322,6 +1505,7 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     wgAll();
   }
   delegate($("wgArea"), "data-wgo", function (m) { go(m); });
+  delegate($("wgArea"), "data-wca", caClick);
   delegate($("wgArea"), "data-wli", function (i) { var L = lists[0]; L.i[+i].c = !L.i[+i].c; saveLists(); wgUpd("list"); });
   delegate($("wgArea"), "data-wal", function (i) { alarms[+i].on = !alarms[+i].on; store.set("alarms", alarms); wgUpd("alarm"); wgUpd("clock"); });
   function wgListAdd() {
@@ -1382,6 +1566,15 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
         if (cell % 7 === 6) h += "</tr>";
       }
       setText($("w_mo"), h + "</table>");
+    } else if (id === "casa") {
+      var CL = caList(), dv2;
+      for (i = 0; i < CL.length && i < 5; i++) {
+        dv2 = CL[i];
+        h += '<div class="wgDv"><span class="r">';
+        for (j = 0; j < dv2.a.length && j < 2; j++) h += '<button class="btn' + (caIsOn(dv2.a[j].l) ? " green" : "") + '" data-wca="' + i + "_" + j + '">' + esc(dv2.a[j].l) + "</button>";
+        h += '</span><span class="e">' + esc(dv2.ic) + "</span>" + (caLit(dv2) ? '<span style="color:#e9c46a">' + esc(dv2.n) + "</span>" : esc(dv2.n)) + '<span class="s">' + (caStateTxt(dv2) || (caDemo() ? "demonstração" : "")) + "</span></div>";
+      }
+      setText($("w_ca"), h);
     } else if (id === "photos") {
       wgPhoto();
     }
@@ -1407,7 +1600,7 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     if (wgOn.clock) { setText($("w_sec"), ":" + pad(d.getSeconds())); if (d.getSeconds() === 0) wgUpd("clock"); }
     if (wgOn.photos && photos.length > 1 && ++wgPhT >= 20) { wgPhT = 0; wgPhoto(); }
   }
-  function wgMinute() { wgUpd("clock"); wgUpd("agenda"); wgUpd("alarm"); if (new Date().getMinutes() % 10 === 0) { wgUpd("weather"); wgUpd("month"); } }
+  function wgMinute() { wgUpd("casa"); wgUpd("clock"); wgUpd("agenda"); wgUpd("alarm"); if (new Date().getMinutes() % 10 === 0) { wgUpd("weather"); wgUpd("month"); } }
   mods.home = { enter: wgBuild };
 
   /* editar widgets */
