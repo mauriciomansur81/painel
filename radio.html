@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Rádio">
+<title>Rádio</title>
+<style>
+* { box-sizing: border-box; -webkit-box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+html, body { margin: 0; padding: 0; height: 100%; background: #111; color: #eee;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+#tabs { position: fixed; top: 0; left: 0; right: 0; height: 64px; background: #1c1c1c; border-bottom: 1px solid #333; white-space: nowrap; overflow: hidden; z-index: 5; }
+#tabs a { display: inline-block; width: 22%; height: 64px; line-height: 64px; text-align: center; color: #999; font-size: 20px; text-decoration: none; }
+#tabs a.back { width: 12%; color: #4da3ff; }
+#tabs a.on { color: #fff; background: #2c2c2c; border-bottom: 3px solid #4da3ff; }
+.page { display: none; position: absolute; top: 64px; left: 0; right: 0; bottom: 150px; padding: 16px 20px; overflow: auto; -webkit-overflow-scrolling: touch; }
+.page.on { display: block; }
+.btn { display: inline-block; border: 0; border-radius: 10px; background: #333; color: #fff; font-size: 22px; padding: 12px 22px; margin: 4px; -webkit-appearance: none; }
+.btn.blue { background: #2a6fc9; } .btn.red { background: #b03a3a; } .btn.green { background: #2f8a4a; }
+.row { position: relative; border-bottom: 1px solid #262626; padding: 14px 150px 14px 10px; min-height: 76px; }
+.row.playing { background: #1d2a3a; }
+.row .nm { font-size: 26px; color: #fff; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.row .info { font-size: 16px; color: #888; margin-top: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.row .act { position: absolute; right: 6px; top: 12px; }
+.row .act .btn { font-size: 26px; padding: 8px 16px; }
+.msg { color: #999; font-size: 20px; padding: 20px 10px; line-height: 1.4; }
+input.txt { font-size: 24px; padding: 12px; border-radius: 10px; border: 1px solid #444; background: #000; color: #fff; width: 70%; -webkit-appearance: none; }
+label { display: block; font-size: 18px; color: #aaa; margin: 14px 0 6px; }
+#player { position: fixed; left: 0; right: 0; bottom: 0; height: 150px; background: #1c1c1c; border-top: 1px solid #333; padding: 16px 20px; }
+#pName { font-size: 30px; color: #fff; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-right: 330px; }
+#pState { font-size: 20px; color: #4da3ff; margin-top: 8px; padding-right: 330px; }
+#pState.err { color: #e77; }
+#pBtns { position: absolute; right: 16px; top: 28px; }
+#pBtns .btn { font-size: 30px; padding: 18px 26px; }
+#sleepInfo { font-size: 16px; color: #888; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="tabs">
+  <a href="index.html" class="back">&lt; Painel</a><a href="#" data-p="fav" class="on">Favoritas</a><a href="#" data-p="top">Mais ouvidas</a><a href="#" data-p="busca">Buscar</a><a href="#" data-p="add">Adicionar</a>
+</div>
+
+<div class="page on" id="p-fav"><div id="favList"></div></div>
+<div class="page" id="p-top"><div id="topList"><div class="msg">Carregando...</div></div></div>
+<div class="page" id="p-busca">
+  <input class="txt" id="q" type="text" placeholder="Nome da rádio ou cidade" autocorrect="off" autocapitalize="off">
+  <button class="btn blue" id="qGo">Buscar</button>
+  <div id="buscaList"></div>
+</div>
+<div class="page" id="p-add">
+  <div class="msg">Se você souber o endereço do stream de uma rádio (termina em .mp3, .aac, .m3u8 ou similar), adicione aqui.</div>
+  <label>Nome</label><input class="txt" id="addName" type="text">
+  <label>Endereço do stream</label><input class="txt" id="addUrl" type="url" autocorrect="off" autocapitalize="off">
+  <div><button class="btn green" id="addGo">Salvar nas favoritas</button></div>
+</div>
+
+<div id="player">
+  <div id="pName">Nenhuma rádio tocando</div>
+  <div id="pState">Toque em ▶ ao lado de uma rádio</div>
+  <div id="sleepInfo"></div>
+  <div id="pBtns"><button class="btn" id="sleepBtn">Dormir</button><button class="btn red" id="stopBtn">■ Parar</button></div>
+</div>
+
+<audio id="aud" preload="none"></audio>
+
+<script>
+(function () {
+  var FAV_KEY = 'radioFavs';
+  var SERVERS = ['de1.api.radio-browser.info', 'de2.api.radio-browser.info', 'fi1.api.radio-browser.info', 'nl1.api.radio-browser.info', 'at1.api.radio-browser.info'];
+  var proto = location.protocol === 'http:' ? 'http:' : 'https:';
+  var aud = document.getElementById('aud');
+  var current = null;
+  var sleepTimer = null, sleepEnd = 0, sleepSteps = [0, 15, 30, 60, 90], sleepIdx = 0;
+  var topLoaded = false;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  // ---------- Favoritas (localStorage) ----------
+  function loadFavs() {
+    try { var v = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); return v && v.length !== undefined ? v : []; }
+    catch (e) { return []; }
+  }
+  function saveFavs(f) { try { localStorage.setItem(FAV_KEY, JSON.stringify(f)); } catch (e) {} }
+  function isFav(url) { var f = loadFavs(); for (var i = 0; i < f.length; i++) { if (f[i].url === url) { return true; } } return false; }
+  function toggleFav(st) {
+    var f = loadFavs(), out = [], found = false;
+    for (var i = 0; i < f.length; i++) { if (f[i].url === st.url) { found = true; } else { out.push(f[i]); } }
+    if (!found) { out.push({ name: st.name, url: st.url, info: st.info || '' }); }
+    saveFavs(out);
+    renderFavs();
+  }
+
+  // ---------- Listas ----------
+  var lists = {}; // id do container -> array de estações
+  function renderList(boxId, arr, emptyMsg) {
+    lists[boxId] = arr;
+    var box = $(boxId);
+    if (!arr.length) { box.innerHTML = '<div class="msg">' + emptyMsg + '</div>'; return; }
+    var h = '';
+    for (var i = 0; i < arr.length; i++) {
+      var s = arr[i];
+      var playing = current && current.url === s.url;
+      h += '<div class="row' + (playing ? ' playing' : '') + '">' +
+        '<div class="nm">' + esc(s.name) + '</div>' +
+        '<div class="info">' + esc(s.info || '') + '</div>' +
+        '<div class="act">' +
+        '<button class="btn" data-a="fav" data-b="' + boxId + '" data-i="' + i + '">' + (isFav(s.url) ? '★' : '☆') + '</button>' +
+        '<button class="btn blue" data-a="play" data-b="' + boxId + '" data-i="' + i + '">▶</button>' +
+        '</div></div>';
+    }
+    box.innerHTML = h;
+  }
+  function renderFavs() {
+    renderList('favList', loadFavs(), 'Nenhuma favorita ainda.<br>Vá em "Mais ouvidas" ou "Buscar" e toque na ☆ para guardar uma rádio aqui.');
+  }
+  function rerenderAll() {
+    renderFavs();
+    if (lists.topList) { renderList('topList', lists.topList, 'Nada encontrado.'); }
+    if (lists.buscaList) { renderList('buscaList', lists.buscaList, 'Nada encontrado.'); }
+  }
+
+  // ---------- API radio-browser ----------
+  function api(path, ok, fail, n) {
+    n = n || 0;
+    if (n >= SERVERS.length) { fail(); return; }
+    var x = new XMLHttpRequest();
+    var done = false;
+    x.open('GET', proto + '//' + SERVERS[n] + path, true);
+    x.timeout = 12000;
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4 || done) { return; }
+      done = true;
+      if (x.status === 200) {
+        var d = null;
+        try { d = JSON.parse(x.responseText); } catch (e) { d = null; }
+        if (d) { ok(d); return; }
+      }
+      api(path, ok, fail, n + 1);
+    };
+    x.ontimeout = function () { if (!done) { done = true; api(path, ok, fail, n + 1); } };
+    x.send();
+  }
+  function playable(s) {
+    var c = (s.codec || '').toUpperCase();
+    if (s.hls === 1) { return true; }
+    return c === 'MP3' || c === 'AAC' || c === 'AAC+' || c === 'UNKNOWN' || c === '';
+  }
+  function convert(d) {
+    var out = [], seen = {};
+    for (var i = 0; i < d.length; i++) {
+      var s = d[i];
+      var url = s.url_resolved || s.url;
+      if (!url || seen[url] || !playable(s)) { continue; }
+      seen[url] = 1;
+      var info = [];
+      if (s.state) { info.push(s.state); }
+      if (s.tags) { info.push(s.tags.split(',').slice(0, 3).join(', ')); }
+      if (s.codec) { info.push(s.codec + (s.bitrate ? ' ' + s.bitrate + 'k' : '')); }
+      out.push({ name: (s.name || '').replace(/^\s+|\s+$/g, ''), url: url, info: info.join(' · '), uuid: s.stationuuid });
+    }
+    return out;
+  }
+  var apiErr = 'Não consegui acessar o catálogo de rádios.<br>Se aparecer erro de certificado, instale o certificado ISRG Root X1 (veja as instruções) e tente de novo.';
+  function loadTop() {
+    topLoaded = true;
+    $('topList').innerHTML = '<div class="msg">Carregando...</div>';
+    api('/json/stations/search?countrycode=BR&order=clickcount&reverse=true&hidebroken=true&limit=80',
+      function (d) { renderList('topList', convert(d), 'Nada encontrado.'); },
+      function () { topLoaded = false; $('topList').innerHTML = '<div class="msg">' + apiErr + '</div>'; });
+  }
+  function search() {
+    var q = $('q').value.replace(/^\s+|\s+$/g, '');
+    if (!q) { return; }
+    $('q').blur();
+    $('buscaList').innerHTML = '<div class="msg">Buscando...</div>';
+    var path = '/json/stations/search?name=' + encodeURIComponent(q) + '&countrycode=BR&order=clickcount&reverse=true&hidebroken=true&limit=60';
+    api(path, function (d) {
+      var r = convert(d);
+      if (r.length) { renderList('buscaList', r, ''); return; }
+      // sem resultado pelo nome: tenta por cidade/estado
+      api('/json/stations/search?state=' + encodeURIComponent(q) + '&countrycode=BR&order=clickcount&reverse=true&hidebroken=true&limit=60',
+        function (d2) { renderList('buscaList', convert(d2), 'Nada encontrado para "' + esc(q) + '".'); },
+        function () { $('buscaList').innerHTML = '<div class="msg">' + apiErr + '</div>'; });
+    }, function () { $('buscaList').innerHTML = '<div class="msg">' + apiErr + '</div>'; });
+  }
+
+  // ---------- Player ----------
+  function setState(t, err) { var e = $('pState'); e.innerHTML = t; e.className = err ? 'err' : ''; }
+  function play(st) {
+    current = st;
+    $('pName').innerHTML = esc(st.name);
+    setState('Conectando...');
+    aud.src = st.url;
+    aud.load();
+    var p = aud.play();
+    if (p && p['catch']) { p['catch'](function () {}); }
+    if (st.uuid) { api('/json/url/' + st.uuid, function () {}, function () {}); } // conta clique (opcional)
+    rerenderAll();
+  }
+  function stop() {
+    aud.pause();
+    aud.removeAttribute('src');
+    try { aud.load(); } catch (e) {}
+    current = null;
+    $('pName').innerHTML = 'Nenhuma rádio tocando';
+    setState('Parado');
+    rerenderAll();
+  }
+  aud.addEventListener('playing', function () { setState('Tocando'); }, false);
+  aud.addEventListener('waiting', function () { if (current) { setState('Carregando...'); } }, false);
+  aud.addEventListener('error', function () {
+    if (current) { setState('Esta rádio não tocou neste iPad. Tente outra.', true); }
+  }, false);
+  aud.addEventListener('stalled', function () { if (current) { setState('Sinal fraco, aguardando...'); } }, false);
+
+  // ---------- Desligar automático ----------
+  function updSleep() {
+    if (!sleepEnd) { $('sleepInfo').innerHTML = ''; $('sleepBtn').innerHTML = 'Dormir'; return; }
+    var m = Math.ceil((sleepEnd - new Date().getTime()) / 60000);
+    if (m <= 0) { sleepEnd = 0; sleepIdx = 0; stop(); updSleep(); return; }
+    $('sleepInfo').innerHTML = 'Desliga em ' + m + ' min';
+    $('sleepBtn').innerHTML = 'Dormir ' + sleepSteps[sleepIdx];
+  }
+  $('sleepBtn').onclick = function () {
+    sleepIdx = (sleepIdx + 1) % sleepSteps.length;
+    sleepEnd = sleepSteps[sleepIdx] ? new Date().getTime() + sleepSteps[sleepIdx] * 60000 : 0;
+    updSleep();
+  };
+  setInterval(updSleep, 20000);
+  $('stopBtn').onclick = stop;
+
+  // ---------- Eventos ----------
+  document.body.addEventListener('click', function (ev) {
+    var t = ev.target;
+    while (t && t !== document.body && !t.getAttribute('data-a')) { t = t.parentNode; }
+    if (!t || t === document.body) { return; }
+    var arr = lists[t.getAttribute('data-b')] || [];
+    var st = arr[parseInt(t.getAttribute('data-i'), 10)];
+    if (!st) { return; }
+    if (t.getAttribute('data-a') === 'play') { play(st); } else { toggleFav(st); rerenderAll(); }
+  }, false);
+
+  var allA = $('tabs').getElementsByTagName('a'), tabs = [];
+  for (var k = 0; k < allA.length; k++) { if (allA[k].getAttribute('data-p')) { tabs.push(allA[k]); } }
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].onclick = function (ev) {
+      ev.preventDefault();
+      var p = this.getAttribute('data-p');
+      for (var j = 0; j < tabs.length; j++) {
+        tabs[j].className = tabs[j] === this ? 'on' : '';
+        $('p-' + tabs[j].getAttribute('data-p')).className = 'page' + (tabs[j] === this ? ' on' : '');
+      }
+      if (p === 'top' && !topLoaded) { loadTop(); }
+      if (p === 'fav') { renderFavs(); }
+      return false;
+    };
+  }
+  // em modo tela cheia (web app), <a href> abriria o Safari; navegar via JS mantém dentro do app
+  allA[0].onclick = function (ev) { ev.preventDefault(); location.href = 'index.html'; return false; };
+  $('qGo').onclick = search;
+  $('q').onkeyup = function (e) { if (e.keyCode === 13) { search(); } };
+  $('addGo').onclick = function () {
+    var n = $('addName').value.replace(/^\s+|\s+$/g, ''), u = $('addUrl').value.replace(/^\s+|\s+$/g, '');
+    if (!n || !/^https?:\/\//i.test(u)) { alert('Preencha o nome e um endereço começando com http:// ou https://'); return; }
+    if (!isFav(u)) { toggleFav({ name: n, url: u, info: 'Adicionada manualmente' }); }
+    $('addName').value = ''; $('addUrl').value = '';
+    tabs[0].onclick.call(tabs[0], { preventDefault: function () {} });
+  };
+
+  renderFavs();
+  if (!loadFavs().length) { tabs[1].onclick.call(tabs[1], { preventDefault: function () {} }); }
+})();
+</script>
+</body>
+</html>

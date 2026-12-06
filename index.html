@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="pt-BR" manifest="painel.appcache">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Painel">
+<meta name="format-detection" content="telephone=no">
+<title>Painel</title>
+<style>
+* { box-sizing: border-box; -webkit-box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #111; color: #eee;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-user-select: none; -webkit-text-size-adjust: 100%; -webkit-touch-callout: none; }
+button, a, .tap { touch-action: manipulation; cursor: pointer; }
+input, textarea, select { -webkit-user-select: text; font-family: inherit; }
+/* barra superior */
+#bar { position: absolute; top: 0; left: 0; right: 0; height: 56px; background: #1c1c1c; border-bottom: 1px solid #333; z-index: 5; }
+#back { position: absolute; left: 0; top: 0; height: 56px; line-height: 56px; padding: 0 22px; font-size: 22px; color: #4da3ff; display: none; }
+#barTitle { text-align: center; line-height: 56px; font-size: 22px; font-weight: 500; }
+#barInfo { position: absolute; right: 18px; top: 0; line-height: 56px; font-size: 20px; color: #aaa; }
+.page { display: none; position: absolute; top: 56px; left: 0; right: 0; bottom: 0; padding: 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.page.on { display: block; }
+.btn { display: inline-block; border: 0; border-radius: 10px; background: #333; color: #fff; font-size: 22px; padding: 14px 22px; margin: 5px; -webkit-appearance: none; text-decoration: none; line-height: 1.1; }
+.btn.blue { background: #2a6fc9; } .btn.red { background: #b03a3a; } .btn.green { background: #2f8a4a; } .btn.orange { background: #c97a1a; }
+.btn.sm { font-size: 18px; padding: 10px 14px; }
+.btn.on { background: #2a6fc9; }
+.center { text-align: center; }
+.muted { color: #888; }
+.small { font-size: 16px; }
+h2 { font-weight: 300; font-size: 28px; color: #aaa; margin: 8px 0 12px; }
+h3 { font-weight: 500; font-size: 22px; color: #ddd; margin: 18px 0 8px; }
+.field { display: inline-block; margin: 6px 14px 6px 0; vertical-align: top; }
+.field label { display: block; font-size: 16px; color: #999; margin-bottom: 4px; }
+.inp { font-size: 24px; padding: 10px 12px; border-radius: 8px; border: 1px solid #444; background: #1b1b1b; color: #fff; width: 160px; -webkit-appearance: none; }
+select.inp { width: auto; max-width: 560px; }
+.inp.wide { width: 420px; }
+.card { background: #1b1b1b; border: 1px solid #2c2c2c; border-radius: 12px; padding: 16px 20px; margin-bottom: 14px; }
+.result { font-size: 30px; margin-top: 10px; }
+.result b { color: #6fb8ff; }
+.col2 { overflow: hidden; }
+.colL { float: left; width: 250px; }
+.colR { margin-left: 270px; }
+.side .btn { display: block; width: 100%; text-align: left; margin: 0 0 8px; font-size: 19px; }
+.row { padding: 12px 6px; border-bottom: 1px solid #262626; font-size: 22px; overflow: hidden; }
+.row .r { float: right; }
+.hidden { display: none !important; }
+/* inicio */
+#p-home { padding: 16px 0 0 8px; }
+.tile { display: inline-block; width: 236px; height: 150px; margin: 0 0 14px 10px; background: #1e1e1e; border: 1px solid #2c2c2c; border-radius: 16px; text-align: center; vertical-align: top; color: #eee; text-decoration: none; }
+.tile .ic { display: block; font-size: 58px; line-height: 92px; height: 92px; }
+.tile .tx { display: block; font-size: 20px; }
+/* relogio */
+#clockBox { text-align: center; padding-top: 40px; }
+#clkTime { font-size: 210px; font-weight: 200; line-height: 1; letter-spacing: -4px; }
+#clkSec { font-size: 60px; color: #777; }
+#clkDate { font-size: 38px; color: #aaa; margin-top: 24px; }
+#clkWx { font-size: 30px; color: #8ab; margin-top: 22px; }
+#clkAlarm { font-size: 22px; color: #777; margin-top: 14px; }
+body.night #p-clock { background: #000; }
+body.night #p-clock div, body.night #p-clock span { color: #702020 !important; }
+body.night #bar { display: none; }
+body.night #p-clock { top: 0; }
+/* calendario */
+#calHead { text-align: center; font-size: 30px; margin-bottom: 8px; }
+#calHead span { display: inline-block; width: 300px; }
+table.cal { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.cal th { color: #888; font-size: 18px; padding: 6px 0; font-weight: normal; }
+table.cal td { text-align: center; font-size: 28px; height: 70px; border: 1px solid #262626; position: relative; }
+table.cal td.out { color: #444; }
+table.cal td.wk { color: #d77; }
+table.cal td.hol { color: #e9a23b; }
+table.cal td.today { background: #2a6fc9; color: #fff; font-weight: bold; }
+table.cal td.sel { outline: 3px solid #6fb8ff; outline-offset: -3px; }
+table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height: 8px; margin-left: -4px; border-radius: 4px; background: #6fb8ff; }
+#calSide { float: right; width: 330px; }
+#calMain { margin-right: 350px; }
+/* calculadora */
+#calc { width: 560px; margin: 0 auto; }
+#calcDisp { background: #000; text-align: right; font-size: 72px; padding: 14px 20px; border-radius: 10px; margin-bottom: 10px; overflow: hidden; white-space: nowrap; min-height: 110px; }
+#calcHist { color: #777; font-size: 22px; text-align: right; height: 28px; padding-right: 20px; }
+#calc .k { width: 128px; height: 92px; font-size: 38px; margin: 5px; padding: 0; text-align: center; }
+#calc .k.op { background: #c97a1a; } #calc .k.fn { background: #555; } #calc .k.wide { width: 266px; }
+/* cronometro e timers */
+.bigNum { font-size: 130px; font-weight: 200; text-align: center; margin: 10px 0; }
+#laps { max-width: 600px; margin: 10px auto; font-size: 24px; }
+#laps div { padding: 8px 10px; border-bottom: 1px solid #262626; }
+#laps span { float: right; color: #aaa; }
+/* notas */
+#noteList { width: 290px; float: left; height: 100%; overflow-y: auto; border-right: 1px solid #333; padding-right: 10px; -webkit-overflow-scrolling: touch; }
+#noteList div.n { padding: 14px 10px; border-bottom: 1px solid #262626; font-size: 21px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#noteList div.n.sel { background: #2a6fc9; }
+#noteList small { display: block; color: #999; font-size: 15px; }
+#noteEd { margin-left: 310px; height: 100%; }
+#noteTxt { width: 100%; height: 520px; font-size: 23px; background: #1b1b1b; color: #eee; border: 1px solid #333; border-radius: 8px; padding: 12px; -webkit-appearance: none; }
+#p-notes { overflow: hidden; }
+/* tarefas */
+.item { padding: 16px 8px; border-bottom: 1px solid #262626; font-size: 24px; }
+.item .box { display: inline-block; width: 34px; height: 34px; border: 2px solid #777; border-radius: 8px; vertical-align: middle; margin-right: 14px; text-align: center; line-height: 30px; font-size: 24px; }
+.item.done { color: #666; text-decoration: line-through; }
+.item.done .box { background: #2f8a4a; border-color: #2f8a4a; color: #fff; }
+/* desenho */
+#p-draw { padding: 0; overflow: hidden; }
+#drawTools { height: 66px; background: #1c1c1c; padding: 6px 8px; white-space: nowrap; overflow: hidden; }
+#drawTools .sw { display: inline-block; width: 44px; height: 44px; border-radius: 22px; margin: 5px 4px; vertical-align: middle; border: 3px solid #1c1c1c; }
+#drawTools .sw.on { border-color: #fff; }
+#drawCv { display: block; background: #fff; }
+/* fotos */
+.thumb { display: inline-block; width: 150px; height: 112px; margin: 0 8px 8px 0; background: #222 center center no-repeat; background-size: cover; border-radius: 6px; border: 3px solid #111; }
+.thumb.sel { border-color: #e55; }
+#slide { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; z-index: 20; }
+#slide .sl { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000 center center no-repeat; background-size: contain; opacity: 0; -webkit-transition: opacity 1.2s; transition: opacity 1.2s; }
+#slide .sl.vis { opacity: 1; }
+#slideClock { position: absolute; right: 24px; bottom: 16px; font-size: 54px; font-weight: 200; color: #fff; text-shadow: 0 0 6px #000; }
+/* tempo */
+.wxNow { font-size: 96px; font-weight: 200; }
+.wxDays { white-space: nowrap; overflow: hidden; }
+.wxDay { display: inline-block; width: 13.6%; text-align: center; font-size: 20px; padding: 10px 0; vertical-align: top; }
+.wxDay .e { font-size: 40px; display: block; margin: 4px 0; }
+.wxHours { white-space: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+.wxH { display: inline-block; width: 74px; text-align: center; font-size: 18px; }
+.wxH .e { font-size: 28px; display: block; }
+/* alarme tocando */
+#ring { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #b03a3a; z-index: 30; text-align: center; padding-top: 140px; }
+#ringTitle { font-size: 120px; font-weight: 200; }
+#ringLabel { font-size: 36px; margin: 20px 0 50px; }
+#ring .btn { font-size: 36px; padding: 24px 50px; background: #fff; color: #b03a3a; }
+#toast { position: absolute; left: 50%; bottom: 30px; width: 600px; margin-left: -300px; background: #333; color: #fff; padding: 14px 18px; border-radius: 10px; font-size: 20px; text-align: center; z-index: 40; display: none; }
+.dice { display: inline-block; width: 120px; height: 120px; line-height: 120px; font-size: 70px; background: #eee; color: #111; border-radius: 18px; margin: 10px; text-align: center; }
+.tbl td { padding: 6px 10px; border-bottom: 1px solid #262626; font-size: 18px; vertical-align: top; }
+.tbl td:first-child { color: #6fb8ff; white-space: nowrap; font-weight: bold; }
+</style>
+</head>
+<body>
+<div id="bar"><a id="back" class="tap">&#8249; Início</a><div id="barTitle">Painel</div><div id="barInfo"></div></div>
+
+<div class="page on" id="p-home"></div>
+
+<!-- RELOGIO -->
+<div class="page" id="p-clock"><div id="clockBox" class="tap">
+  <div><span id="clkTime">--:--</span><span id="clkSec">:--</span></div>
+  <div id="clkDate"></div>
+  <div id="clkWx"></div>
+  <div id="clkAlarm"></div>
+  <div class="muted small" style="margin-top:30px" id="clkHint">Toque no relógio para o modo noturno</div>
+</div></div>
+
+<!-- CLIMA -->
+<div class="page" id="p-weather">
+  <div id="wxBody"><p class="muted">Carregando...</p></div>
+  <div class="card" style="margin-top:16px">
+    <div class="field"><label>Trocar cidade</label><input class="inp wide" id="wxQ" placeholder="Ex.: Campinas"></div>
+    <button class="btn blue" id="wxSearch">Buscar</button><button class="btn" id="wxGeo">Usar localização</button><button class="btn" id="wxRefresh">Atualizar</button>
+    <div id="wxResults"></div>
+  </div>
+</div>
+
+<!-- CALENDARIO -->
+<div class="page" id="p-calendar">
+  <div id="calSide">
+    <h3 id="calDayTitle"></h3>
+    <div id="calHol" style="color:#e9a23b;font-size:18px"></div>
+    <div id="calEvents"></div>
+    <div style="margin-top:10px"><input class="inp" id="evHour" style="width:110px" placeholder="hh:mm"> <input class="inp" id="evText" style="width:200px" placeholder="Evento"></div>
+    <button class="btn blue" id="evAdd">Adicionar</button>
+  </div>
+  <div id="calMain">
+    <div id="calHead"><button class="btn" id="calPrev">&#8249;</button><span id="calTitle"></span><button class="btn" id="calNext">&#8250;</button> <button class="btn sm" id="calToday">Hoje</button></div>
+    <table class="cal"><thead><tr><th>Dom</th><th>Seg</th><th>Ter</th><th>Qua</th><th>Qui</th><th>Sex</th><th>Sáb</th></tr></thead><tbody id="calBody"></tbody></table>
+  </div>
+</div>
+
+<!-- CALCULADORA -->
+<div class="page" id="p-calc"><div id="calc"><div id="calcHist"></div><div id="calcDisp">0</div><div id="calcKeys"></div></div></div>
+
+<!-- CRONOMETRO / TIMER -->
+<div class="page" id="p-watch">
+  <div style="float:left;width:48%">
+    <h2 class="center">Cronômetro</h2>
+    <div class="bigNum" id="swDisp" style="font-size:96px">00:00.0</div>
+    <div class="center"><button class="btn green" id="swStart">Iniciar</button><button class="btn" id="swLap">Volta</button><button class="btn red" id="swReset">Zerar</button></div>
+    <div id="laps"></div>
+  </div>
+  <div style="margin-left:52%">
+    <h2 class="center">Timer</h2>
+    <div class="bigNum" id="tmDisp" style="font-size:96px">05:00</div>
+    <div class="center" id="tmPresets"></div>
+    <div class="center"><button class="btn green" id="tmStart">Iniciar</button><button class="btn red" id="tmReset">Zerar</button></div>
+  </div>
+</div>
+
+<!-- POMODORO -->
+<div class="page" id="p-pomo">
+  <h2 class="center" id="pmPhase">Foco</h2>
+  <div class="bigNum" id="pmDisp" style="font-size:180px">25:00</div>
+  <div class="center"><button class="btn green" id="pmStart">Iniciar</button><button class="btn" id="pmSkip">Pular</button><button class="btn red" id="pmReset">Zerar</button></div>
+  <div class="center muted" id="pmCount" style="font-size:22px;margin-top:14px"></div>
+  <div class="center" style="margin-top:24px">
+    <div class="field"><label>Foco (min)</label><input class="inp" type="number" id="pmW" style="width:100px"></div>
+    <div class="field"><label>Pausa curta</label><input class="inp" type="number" id="pmS" style="width:100px"></div>
+    <div class="field"><label>Pausa longa</label><input class="inp" type="number" id="pmL" style="width:100px"></div>
+  </div>
+</div>
+
+<!-- ALARME -->
+<div class="page" id="p-alarm">
+  <div class="card">
+    <div class="field"><label>Hora</label><select class="inp" id="alH"></select></div>
+    <div class="field"><label>Minuto</label><select class="inp" id="alM"></select></div>
+    <div class="field"><label>Nome</label><input class="inp" id="alL" style="width:260px" placeholder="Despertar"></div>
+    <div id="alDays" style="margin:8px 0"></div>
+    <button class="btn blue" id="alAdd">Criar alarme</button>
+    <div class="muted small">Sem dias marcados, toca uma vez só. O alarme só toca com esta página aberta e a tela acesa.</div>
+  </div>
+  <div id="alList"></div>
+</div>
+
+<!-- NOTAS -->
+<div class="page" id="p-notes">
+  <div id="noteList"></div>
+  <div id="noteEd">
+    <div><button class="btn blue" id="noteNew">+ Nova</button><button class="btn red" id="noteDel">Apagar</button> <span class="muted small" id="noteMsg"></span></div>
+    <textarea id="noteTxt" placeholder="Escreva aqui..."></textarea>
+  </div>
+</div>
+
+<!-- TAREFAS -->
+<div class="page" id="p-todo">
+  <div id="tdLists"></div>
+  <div style="margin:10px 0"><input class="inp wide" id="tdNew" placeholder="Novo item"><button class="btn blue" id="tdAdd">Adicionar</button></div>
+  <div id="tdItems"></div>
+  <div style="margin-top:14px"><button class="btn" id="tdClear">Limpar concluídos</button><button class="btn" id="tdNewList">+ Nova lista</button><button class="btn red" id="tdDelList">Apagar lista</button></div>
+</div>
+
+<!-- MEDICO -->
+<div class="page" id="p-med"><div class="col2">
+  <div class="colL side" id="medNav"></div>
+  <div class="colR" id="medBody"></div>
+</div></div>
+
+<!-- CONVERSOR -->
+<div class="page" id="p-conv">
+  <div id="cvCats" style="margin-bottom:14px"></div>
+  <div class="card">
+    <div class="field"><label>Valor</label><input class="inp" type="number" step="any" id="cvVal" value="1"></div>
+    <div class="field"><label>De</label><select class="inp" id="cvFrom"></select></div>
+    <button class="btn" id="cvSwap" style="margin-top:26px">&#8646;</button>
+    <div class="field"><label>Para</label><select class="inp" id="cvTo"></select></div>
+    <div class="result" id="cvOut"></div>
+  </div>
+  <div id="cvAll" class="card"></div>
+</div>
+
+<!-- DESENHO -->
+<div class="page" id="p-draw"><div id="drawTools"></div><canvas id="drawCv"></canvas></div>
+
+<!-- FOTOS -->
+<div class="page" id="p-photos">
+  <div>
+    <label class="btn blue" style="position:relative;overflow:hidden">+ Adicionar fotos<input type="file" id="phIn" accept="image/*" multiple style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0"></label>
+    <button class="btn green" id="phPlay">&#9654; Porta-retratos</button>
+    <button class="btn red" id="phDel">Apagar selecionadas</button>
+    <select class="inp" id="phInt" style="font-size:20px"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option></select>
+  </div>
+  <div class="muted small" id="phMsg" style="margin:8px 4px"></div>
+  <div id="phGrid"></div>
+</div>
+<div id="slide" class="hidden"><div class="sl" id="sl0"></div><div class="sl" id="sl1"></div><div id="slideClock"></div></div>
+
+<!-- SORTEIO -->
+<div class="page" id="p-luck">
+  <div class="card center"><div id="dcOut"></div>
+    <button class="btn blue" data-dice="1">1 dado</button><button class="btn blue" data-dice="2">2 dados</button><button class="btn blue" data-dice="3">3 dados</button><button class="btn orange" id="coin">Cara ou coroa</button>
+    <div class="result" id="dcSum"></div></div>
+  <div class="card">
+    <div class="field"><label>De</label><input class="inp" type="number" id="rnA" value="1" style="width:120px"></div>
+    <div class="field"><label>Até</label><input class="inp" type="number" id="rnB" value="100" style="width:120px"></div>
+    <button class="btn blue" id="rnGo" style="margin-top:26px">Sortear número</button>
+    <span class="result" id="rnOut"></span>
+  </div>
+  <div class="card">
+    <label class="muted small">Sortear da lista (um por linha)</label><br>
+    <textarea class="inp" id="lsTxt" style="width:60%;height:120px;font-size:20px"></textarea>
+    <button class="btn blue" id="lsGo" style="vertical-align:top">Sortear</button><button class="btn" id="lsShuf" style="vertical-align:top">Embaralhar</button>
+    <div class="result" id="lsOut"></div>
+  </div>
+</div>
+
+<!-- AJUSTES -->
+<div class="page" id="p-settings">
+  <div class="card">
+    <h3>Modo noturno automático no relógio</h3>
+    <button class="btn" id="stNight">Desligado</button>
+    <div class="field"><label>Das</label><select class="inp" id="stNightA"></select></div>
+    <div class="field"><label>Até</label><select class="inp" id="stNightB"></select></div>
+  </div>
+  <div class="card">
+    <h3>Manter a tela acesa (experimental)</h3>
+    <button class="btn" id="stAwake">Desligado</button>
+    <div class="muted small">Usa um truque antigo para o iOS 9 que pode gastar mais bateria. O mais confiável é Ajustes &gt; Geral &gt; Bloqueio Automático &gt; Nunca.</div>
+  </div>
+  <div class="card">
+    <h3>Abrir ao iniciar</h3>
+    <select class="inp" id="stStart"></select>
+  </div>
+  <div class="card">
+    <h3>Cópia de segurança</h3>
+    <button class="btn" id="stExport">Gerar cópia</button><button class="btn" id="stImport">Restaurar do texto</button><button class="btn red" id="stWipe">Apagar tudo</button>
+    <textarea class="inp" id="stData" style="width:100%;height:120px;font-size:14px;margin-top:8px" placeholder="Cole aqui a cópia para restaurar"></textarea>
+    <div class="muted small" id="stUse"></div>
+  </div>
+  <div class="card small muted">
+    Dica: no Safari, toque em Compartilhar &gt; Adicionar à Tela de Início para abrir em tela cheia, como um app.
+  </div>
+</div>
+
+<div id="ring" class="hidden"><div id="ringTitle">00:00</div><div id="ringLabel"></div>
+  <button class="btn" id="ringStop">Parar</button> <button class="btn" id="ringSnooze">Soneca 5 min</button></div>
+<div id="toast"></div>
+<script>
+(function () {
+  "use strict";
+  var DIAS = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+  var DIAS3 = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+  var MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function now() { return new Date().getTime(); }
+  function onTap(el, fn) { el.addEventListener("click", fn, false); }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function setText(el, s) { if (el._t !== s) { el._t = s; el.innerHTML = s; } }
+  function numv(id) { var v = $(id).value; v = parseFloat(String(v).replace(",", ".")); return isNaN(v) ? null : v; }
+  function fmtN(x, d) { if (x === null || !isFinite(x)) return "—"; return x.toFixed(d).replace(".", ","); }
+  function dkey(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
+  function delegate(box, attr, fn) {
+    box.addEventListener("click", function (e) {
+      var t = e.target;
+      while (t && t !== box) { if (t.getAttribute && t.getAttribute(attr) !== null) { fn(t.getAttribute(attr), t, e); return; } t = t.parentNode; }
+    }, false);
+  }
+
+  /* armazenamento seguro (modo privado do Safari 9 lanca erro em setItem) */
+  var store = {
+    get: function (k, d) { try { var v = window.localStorage.getItem("pn_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { window.localStorage.setItem("pn_" + k, JSON.stringify(v)); return true; } catch (e) { toast("Memória cheia ou navegação privada: não foi possível salvar."); return false; } }
+  };
+  var toastT = null;
+  function toast(msg) {
+    var t = $("toast"); t.innerHTML = msg; t.style.display = "block";
+    if (toastT) clearTimeout(toastT);
+    toastT = setTimeout(function () { t.style.display = "none"; }, 3500);
+  }
+
+  /* ---------- som: iOS so libera audio depois de um toque ---------- */
+  var actx = null;
+  function unlockAudio() {
+    if (actx) return;
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    try {
+      actx = new C();
+      var b = actx.createBuffer(1, 1, 22050), s = actx.createBufferSource();
+      s.buffer = b; s.connect(actx.destination); s.start(0);
+    } catch (e) { actx = null; }
+  }
+  document.addEventListener("touchend", unlockAudio, false);
+  document.addEventListener("click", unlockAudio, false);
+  function beep(times, freq) {
+    if (!actx) return;
+    for (var i = 0; i < times; i++) {
+      var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * 0.45;
+      o.frequency.value = freq || 880; g.gain.value = 0.5; o.connect(g); g.connect(actx.destination);
+      o.start(t0); o.stop(t0 + 0.28);
+    }
+  }
+
+  /* ---------- navegacao ---------- */
+  var MODS = [
+    ["clock", "🕐", "Relógio"], ["weather", "⛅", "Clima"], ["calendar", "📅", "Calendário"], ["alarm", "⏰", "Alarme"],
+    ["watch", "⏱", "Cronômetro e timer"], ["pomo", "🍅", "Pomodoro"], ["notes", "📝", "Notas"], ["todo", "✅", "Listas"],
+    ["med", "🏥", "Calculadoras médicas"], ["calc", "🔢", "Calculadora"], ["conv", "📏", "Conversor"], ["draw", "🎨", "Desenho"],
+    ["photos", "📷", "Porta-retratos"], ["radio", "📻", "Rádio"], ["luck", "🎲", "Sorteio"], ["settings", "⚙", "Ajustes"]
+  ];
+  var mods = {}, current = "home";
+  (function buildHome() {
+    var h = "", i;
+    for (i = 0; i < MODS.length; i++) h += '<a class="tile tap" data-go="' + MODS[i][0] + '"><span class="ic">' + MODS[i][1] + '</span><span class="tx">' + MODS[i][2] + "</span></a>";
+    $("p-home").innerHTML = h;
+    delegate($("p-home"), "data-go", function (name) { go(name); });
+  })();
+  function titleOf(name) { for (var i = 0; i < MODS.length; i++) if (MODS[i][0] === name) return MODS[i][2]; return "Painel"; }
+  function go(name) {
+    if (name === "radio") { window.location.href = "radio.html"; return; }
+    if (mods[current] && mods[current].leave) mods[current].leave();
+    $("p-" + current).className = "page";
+    current = name;
+    $("p-" + name).className = "page on";
+    $("barTitle").innerHTML = name === "home" ? "Painel" : titleOf(name);
+    $("back").style.display = name === "home" ? "none" : "block";
+    if (mods[name] && mods[name].enter) mods[name].enter();
+    store.set("last", name);
+  }
+  onTap($("back"), function () { go("home"); });
+
+  /* ---------- relogio ---------- */
+  var nightManual = null;
+  function nightAuto(d) {
+    var st = settings();
+    if (!st.night) return false;
+    var h = d.getHours(), a = st.na, b = st.nb;
+    return a <= b ? (h >= a && h < b) : (h >= a || h < b);
+  }
+  function applyNight() {
+    var on = current === "clock" && (nightManual !== null ? nightManual : nightAuto(new Date()));
+    var want = on ? "night" : "";
+    if (document.body.className !== want) document.body.className = want;
+  }
+  mods.clock = {
+    enter: function () { nightManual = null; drawClock(); weatherMaybe(); },
+    leave: function () { document.body.className = ""; }
+  };
+  onTap($("clockBox"), function () {
+    var cur = document.body.className === "night";
+    nightManual = !cur; applyNight();
+  });
+  function dayOfYear(d) { return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(d.getFullYear(), 0, 1)) / 86400000) + 1; }
+  function drawClock() {
+    var d = new Date();
+    setText($("clkTime"), pad(d.getHours()) + ":" + pad(d.getMinutes()));
+    setText($("clkSec"), ":" + pad(d.getSeconds()));
+    var hol = holidayOf(d.getFullYear(), d.getMonth(), d.getDate());
+    setText($("clkDate"), DIAS[d.getDay()] + ", " + d.getDate() + " de " + MESES[d.getMonth()] + (hol ? " · " + hol : ""));
+    var w = store.get("wxCache", null);
+    setText($("clkWx"), w && w.data ? wxIcon(w.data.current.weather_code) + " " + Math.round(w.data.current.temperature_2m) + "° " + wxText(w.data.current.weather_code) + " · " + esc(w.name) : "");
+    setText($("clkAlarm"), nextAlarmText());
+    applyNight();
+  }
+
+  /* ---------- clima (Open-Meteo, sem chave) ---------- */
+  var WX = { 0: ["☀️", "Céu limpo"], 1: ["🌤", "Poucas nuvens"], 2: ["⛅", "Parcialmente nublado"], 3: ["☁️", "Nublado"], 45: ["🌫", "Nevoeiro"], 48: ["🌫", "Nevoeiro"],
+    51: ["🌦", "Garoa fraca"], 53: ["🌦", "Garoa"], 55: ["🌧", "Garoa forte"], 56: ["🌧", "Garoa gelada"], 57: ["🌧", "Garoa gelada"],
+    61: ["🌧", "Chuva fraca"], 63: ["🌧", "Chuva"], 65: ["🌧", "Chuva forte"], 66: ["🌧", "Chuva gelada"], 67: ["🌧", "Chuva gelada"],
+    71: ["❄️", "Neve fraca"], 73: ["❄️", "Neve"], 75: ["❄️", "Neve forte"], 77: ["❄️", "Neve"], 80: ["🌦", "Pancadas fracas"], 81: ["🌧", "Pancadas de chuva"], 82: ["⛈", "Pancadas fortes"],
+    85: ["❄️", "Pancadas de neve"], 86: ["❄️", "Pancadas de neve"], 95: ["⛈", "Trovoadas"], 96: ["⛈", "Trovoadas com granizo"], 99: ["⛈", "Trovoadas com granizo"] };
+  function wxIcon(c) { return WX[c] ? WX[c][0] : "🌡"; }
+  function wxText(c) { return WX[c] ? WX[c][1] : ""; }
+  function getJSON(url, ok, fail) {
+    var x = new XMLHttpRequest();
+    x.open("GET", url, true);
+    x.timeout = 15000;
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      if (x.status === 200) { var j; try { j = JSON.parse(x.responseText); } catch (e) { fail("resposta inválida"); return; } ok(j); }
+      else fail(x.status === 0 ? "sem conexão ou certificado de segurança não aceito pelo iOS 9" : "erro " + x.status);
+    };
+    x.ontimeout = function () { fail("tempo esgotado"); };
+    x.send();
+  }
+  var wxLoading = false;
+  function wxLoc() { return store.get("wxLoc", { name: "São Paulo", lat: -23.5475, lon: -46.6361 }); }
+  function weatherMaybe(force) {
+    var c = store.get("wxCache", null);
+    if (!force && c && c.t && now() - c.t < 30 * 60000 && c.name === wxLoc().name) { if (current === "weather") drawWeather(); return; }
+    if (wxLoading) return;
+    wxLoading = true;
+    var L = wxLoc();
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + L.lat + "&longitude=" + L.lon +
+      "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation" +
+      "&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max" +
+      "&timezone=auto&forecast_days=7";
+    getJSON(url, function (j) {
+      wxLoading = false;
+      store.set("wxCache", { t: now(), name: L.name, data: j });
+      if (current === "weather") drawWeather();
+      if (current === "clock") drawClock();
+      drawBar();
+    }, function (err) {
+      wxLoading = false;
+      if (current === "weather") {
+        var c2 = store.get("wxCache", null);
+        if (c2 && c2.data) { drawWeather(); toast("Não atualizou (" + err + "). Mostrando dados salvos."); }
+        else $("wxBody").innerHTML = '<div class="card"><h3>Não foi possível buscar o clima</h3><p>Motivo: ' + err + '.</p><p class="small muted">Se o iPad está no Wi-Fi e mesmo assim falha, o iOS 9 provavelmente não aceita o certificado do serviço. Abra no Safari letsencrypt.org/certs/isrgrootx1.pem, instale o perfil e ative em Ajustes &gt; Geral &gt; Sobre &gt; Ajustes de Confiança de Certificados.</p></div>';
+      }
+    });
+  }
+  function hhmm(iso) { return iso ? iso.substr(11, 5) : ""; }
+  function drawWeather() {
+    var c = store.get("wxCache", null);
+    if (!c || !c.data) { $("wxBody").innerHTML = '<p class="muted">Carregando...</p>'; return; }
+    var d = c.data, cu = d.current, dl = d.daily, hr = d.hourly, h = "", i;
+    var upd = new Date(c.t);
+    h += '<div class="card"><div style="float:right;text-align:right;font-size:20px;line-height:1.7">Sensação ' + Math.round(cu.apparent_temperature) + "°<br>Umidade " + cu.relative_humidity_2m + "%<br>Vento " + Math.round(cu.wind_speed_10m) + " km/h<br>Sol " + hhmm(dl.sunrise[0]) + " – " + hhmm(dl.sunset[0]) + "<br>UV máx. " + fmtN(dl.uv_index_max[0], 0) + "</div>";
+    h += '<div style="font-size:26px">' + esc(c.name) + '</div><div class="wxNow">' + wxIcon(cu.weather_code) + " " + Math.round(cu.temperature_2m) + '°</div><div style="font-size:24px">' + wxText(cu.weather_code) + " · máx. " + Math.round(dl.temperature_2m_max[0]) + "° mín. " + Math.round(dl.temperature_2m_min[0]) + '°</div><div class="muted small">Atualizado às ' + pad(upd.getHours()) + ":" + pad(upd.getMinutes()) + "</div></div>";
+    // proximas horas
+    var start = 0, nowIso = cu.time;
+    for (i = 0; i < hr.time.length; i++) if (hr.time[i] >= nowIso.substr(0, 13)) { start = i; break; }
+    h += '<div class="card wxHours">';
+    for (i = start; i < Math.min(start + 24, hr.time.length); i++) h += '<div class="wxH">' + hr.time[i].substr(11, 2) + 'h<span class="e">' + wxIcon(hr.weather_code[i]) + "</span>" + Math.round(hr.temperature_2m[i]) + '°<br><span style="color:#6fb8ff">' + (hr.precipitation_probability[i] || 0) + "%</span></div>";
+    h += '</div><div class="card wxDays">';
+    for (i = 0; i < dl.time.length; i++) {
+      var p = dl.time[i].split("-"), dd = new Date(+p[0], +p[1] - 1, +p[2]);
+      h += '<div class="wxDay">' + (i === 0 ? "Hoje" : DIAS3[dd.getDay()]) + '<span class="e">' + wxIcon(dl.weather_code[i]) + "</span><b>" + Math.round(dl.temperature_2m_max[i]) + '°</b> <span class="muted">' + Math.round(dl.temperature_2m_min[i]) + '°</span><br><span style="color:#6fb8ff">💧' + (dl.precipitation_probability_max[i] || 0) + "%</span></div>";
+    }
+    h += "</div>";
+    $("wxBody").innerHTML = h;
+  }
+  mods.weather = { enter: function () { drawWeather(); weatherMaybe(); } };
+  onTap($("wxRefresh"), function () { weatherMaybe(true); });
+  onTap($("wxSearch"), function () {
+    var q = $("wxQ").value.replace(/^\s+|\s+$/g, "");
+    if (!q) return;
+    $("wxResults").innerHTML = '<p class="muted">Buscando...</p>';
+    getJSON("https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&format=json&name=" + encodeURIComponent(q), function (j) {
+      var r = j.results || [], h = "", i;
+      if (!r.length) { $("wxResults").innerHTML = '<p class="muted">Nada encontrado.</p>'; return; }
+      for (i = 0; i < r.length; i++) h += '<div class="row tap" data-loc="' + i + '">' + esc(r[i].name) + ' <span class="muted small">' + esc((r[i].admin1 || "") + " · " + (r[i].country || "")) + "</span></div>";
+      $("wxResults").innerHTML = h;
+      $("wxResults")._r = r;
+    }, function (err) { $("wxResults").innerHTML = '<p class="muted">Falhou: ' + err + "</p>"; });
+  });
+  delegate($("wxResults"), "data-loc", function (i) {
+    var r = $("wxResults")._r[+i];
+    store.set("wxLoc", { name: r.name, lat: r.latitude, lon: r.longitude });
+    $("wxResults").innerHTML = ""; $("wxQ").value = "";
+    weatherMaybe(true);
+  });
+  onTap($("wxGeo"), function () {
+    if (!navigator.geolocation) { toast("Localização indisponível."); return; }
+    toast("Obtendo localização...");
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      store.set("wxLoc", { name: "Minha localização", lat: Math.round(pos.coords.latitude * 1e4) / 1e4, lon: Math.round(pos.coords.longitude * 1e4) / 1e4 });
+      weatherMaybe(true);
+    }, function () { toast("Não foi possível obter a localização. Busque pelo nome da cidade."); }, { timeout: 15000 });
+  });
+
+  /* ---------- feriados nacionais ---------- */
+  var holCache = {};
+  function easter(y) {
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+      g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+      l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+      mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, mo - 1, da);
+  }
+  function holidays(y) {
+    if (holCache[y]) return holCache[y];
+    var H = {}, e = easter(y);
+    function add(m, d, n) { H[dkey(y, m, d)] = n; }
+    function rel(off, n) { var x = new Date(e.getFullYear(), e.getMonth(), e.getDate() + off); H[dkey(x.getFullYear(), x.getMonth(), x.getDate())] = n; }
+    add(0, 1, "Confraternização Universal"); add(3, 21, "Tiradentes"); add(4, 1, "Dia do Trabalho"); add(8, 7, "Independência");
+    add(9, 12, "N. Sra. Aparecida"); add(10, 2, "Finados"); add(10, 15, "Proclamação da República"); add(11, 25, "Natal");
+    if (y >= 2024) add(10, 20, "Consciência Negra");
+    rel(-48, "Carnaval (ponto facultativo)"); rel(-47, "Carnaval (ponto facultativo)"); rel(-2, "Sexta-feira Santa"); rel(0, "Páscoa"); rel(60, "Corpus Christi (ponto facultativo)");
+    holCache[y] = H;
+    return H;
+  }
+  function holidayOf(y, m, d) { return holidays(y)[dkey(y, m, d)] || ""; }
+
+  /* ---------- calendario com eventos ---------- */
+  var calY, calM, calSel;
+  var events = store.get("events", {});
+  function renderCal() {
+    var today = new Date();
+    $("calTitle").innerHTML = cap(MESES[calM]) + " " + calY;
+    var first = new Date(calY, calM, 1).getDay(), days = new Date(calY, calM + 1, 0).getDate(), prevDays = new Date(calY, calM, 0).getDate();
+    var html = "", cell = 0, r, c, n, cls, k;
+    for (r = 0; r < 6; r++) {
+      html += "<tr>";
+      for (c = 0; c < 7; c++) {
+        n = cell - first + 1;
+        if (n < 1) html += '<td class="out">' + (prevDays + n) + "</td>";
+        else if (n > days) html += '<td class="out">' + (n - days) + "</td>";
+        else {
+          k = dkey(calY, calM, n); cls = "";
+          if (c === 0 || c === 6) cls = "wk";
+          if (holidayOf(calY, calM, n)) cls = "hol";
+          if (n === today.getDate() && calM === today.getMonth() && calY === today.getFullYear()) cls = "today";
+          if (k === calSel) cls += " sel";
+          html += '<td class="tap ' + cls + '" data-day="' + n + '">' + n + (events[k] && events[k].length ? "<i></i>" : "") + "</td>";
+        }
+        cell++;
+      }
+      html += "</tr>";
+    }
+    $("calBody").innerHTML = html;
+    renderDay();
+  }
+  function renderDay() {
+    var p = calSel.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    $("calDayTitle").innerHTML = cap(DIAS[d.getDay()]) + ", " + d.getDate() + " de " + MESES[d.getMonth()];
+    $("calHol").innerHTML = holidayOf(d.getFullYear(), d.getMonth(), d.getDate());
+    var ev = events[calSel] || [], h = "", i;
+    for (i = 0; i < ev.length; i++) h += '<div class="row"><b>' + esc(ev[i].h) + "</b> " + esc(ev[i].t) + ' <a class="r tap muted" data-evdel="' + i + '">✕</a></div>';
+    $("calEvents").innerHTML = h || '<p class="muted small">Nenhum evento.</p>';
+  }
+  delegate($("calBody"), "data-day", function (n) { calSel = dkey(calY, calM, +n); renderCal(); });
+  delegate($("calEvents"), "data-evdel", function (i) {
+    events[calSel].splice(+i, 1); if (!events[calSel].length) delete events[calSel];
+    store.set("events", events); renderCal();
+  });
+  onTap($("evAdd"), function () {
+    var t = $("evText").value.replace(/^\s+|\s+$/g, ""), hr = $("evHour").value.replace(/^\s+|\s+$/g, "");
+    if (!t) return;
+    var m = /^(\d{1,2})[:h.]?(\d{2})?$/.exec(hr);
+    hr = m ? pad(Math.min(23, +m[1])) + ":" + (m[2] || "00") : "";
+    (events[calSel] = events[calSel] || []).push({ h: hr, t: t });
+    events[calSel].sort(function (a, b) { return a.h < b.h ? -1 : a.h > b.h ? 1 : 0; });
+    store.set("events", events);
+    $("evText").value = ""; $("evHour").value = "";
+    renderCal();
+  });
+  function calGo(delta) { calM += delta; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } renderCal(); }
+  function calReset() { var d = new Date(); calY = d.getFullYear(); calM = d.getMonth(); calSel = dkey(calY, calM, d.getDate()); renderCal(); }
+  onTap($("calPrev"), function () { calGo(-1); });
+  onTap($("calNext"), function () { calGo(1); });
+  onTap($("calToday"), calReset);
+  mods.calendar = { enter: calReset };
+
+  /* ---------- calculadora ---------- */
+  var cur = "0", acc = null, op = null, fresh = true;
+  var KEYS = [["C","fn"],["±","fn"],["%","fn"],["÷","op"],["7"],["8"],["9"],["×","op"],["4"],["5"],["6"],["−","op"],["1"],["2"],["3"],["+","op"],["0","wide"],[","],["=","op"]];
+  function cfmt(x) {
+    if (!isFinite(x)) return "Erro";
+    var s = String(parseFloat(x.toPrecision(12)));
+    if (s.length > 14) s = x.toExponential(6);
+    return s.replace(".", ",");
+  }
+  function cnum() { return parseFloat(cur.replace(",", ".")); }
+  function capply(a, o, b) { if (o === "+") return a + b; if (o === "−") return a - b; if (o === "×") return a * b; if (o === "÷") return a / b; return b; }
+  function calcKey(k) {
+    if (/^[0-9]$/.test(k)) { cur = (fresh || cur === "0") ? k : (cur.length < 14 ? cur + k : cur); fresh = false; }
+    else if (k === ",") { if (fresh) { cur = "0,"; fresh = false; } else if (cur.indexOf(",") < 0) cur += ","; }
+    else if (k === "C") { cur = "0"; acc = null; op = null; fresh = true; $("calcHist").innerHTML = ""; }
+    else if (k === "±") { cur = cur.charAt(0) === "-" ? cur.slice(1) : (cur === "0" ? cur : "-" + cur); }
+    else if (k === "%") { cur = cfmt(acc !== null ? acc * cnum() / 100 : cnum() / 100); fresh = true; }
+    else if (k === "=") {
+      if (op !== null && acc !== null) { $("calcHist").innerHTML = cfmt(acc) + " " + op + " " + cur + " ="; cur = cfmt(capply(acc, op, cnum())); acc = null; op = null; fresh = true; }
+    } else {
+      if (op !== null && acc !== null && !fresh) cur = cfmt(capply(acc, op, cnum()));
+      acc = cnum(); op = k; fresh = true; $("calcHist").innerHTML = cur + " " + k;
+    }
+    $("calcDisp").innerHTML = cur;
+  }
+  (function () {
+    var h = "", i;
+    for (i = 0; i < KEYS.length; i++) h += '<button class="btn k ' + (KEYS[i][1] || "") + '" data-k="' + KEYS[i][0] + '">' + KEYS[i][0] + "</button>";
+    $("calcKeys").innerHTML = h;
+    delegate($("calcKeys"), "data-k", calcKey);
+  })();
+
+  /* ---------- cronometro ---------- */
+  var swRun = false, swStartT = 0, swAcc = 0, lapN = 0, lastLap = 0;
+  function swMs() { return swAcc + (swRun ? now() - swStartT : 0); }
+  function swFmt(ms) {
+    var tenths = Math.floor(ms / 100) % 10, s = Math.floor(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60);
+    return (h > 0 ? h + ":" + pad(m % 60) : pad(m)) + ":" + pad(s % 60) + "." + tenths;
+  }
+  function mmss(sec) { sec = Math.max(0, sec); var h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60; return (h ? h + ":" + pad(m) : pad(m)) + ":" + pad(s); }
+  onTap($("swStart"), function () {
+    if (swRun) { swAcc = swMs(); swRun = false; this.innerHTML = "Continuar"; this.className = "btn green"; }
+    else { swStartT = now(); swRun = true; this.innerHTML = "Pausar"; this.className = "btn red"; }
+  });
+  onTap($("swLap"), function () {
+    var t = swMs(); if (t === 0) return;
+    lapN++;
+    var d = document.createElement("div");
+    d.innerHTML = "Volta " + lapN + " <span>" + swFmt(t - lastLap) + " &nbsp; (" + swFmt(t) + ")</span>";
+    lastLap = t; $("laps").insertBefore(d, $("laps").firstChild);
+  });
+  onTap($("swReset"), function () {
+    swRun = false; swAcc = 0; lapN = 0; lastLap = 0;
+    $("laps").innerHTML = ""; $("swStart").innerHTML = "Iniciar"; $("swStart").className = "btn green";
+  });
+
+  /* ---------- contagens regressivas (timer e pomodoro) ---------- */
+  function Countdown(onEnd) { this.set = 300; this.left = 300000; this.end = 0; this.run = false; this.onEnd = onEnd; }
+  Countdown.prototype.secs = function () { return Math.ceil((this.run ? this.end - now() : this.left) / 1000); };
+  Countdown.prototype.start = function () { if (this.left <= 0) return; this.end = now() + this.left; this.run = true; };
+  Countdown.prototype.pause = function () { this.left = Math.max(0, this.end - now()); this.run = false; };
+  Countdown.prototype.reset = function (sec) { if (sec !== undefined) this.set = sec; this.left = this.set * 1000; this.run = false; };
+  Countdown.prototype.check = function () { if (this.run && now() >= this.end) { this.run = false; this.left = 0; this.onEnd(); } };
+
+  var tm = new Countdown(function () {
+    alertEnd("Timer", "Tempo esgotado"); tm.reset(); tmBtn();
+  });
+  tm.reset(store.get("timer", 300));
+  function tmBtn() { $("tmStart").innerHTML = tm.run ? "Pausar" : (tm.left < tm.set * 1000 && tm.left > 0 ? "Continuar" : "Iniciar"); $("tmStart").className = tm.run ? "btn red" : "btn green"; }
+  (function () {
+    var P = [[60, "1 min"], [180, "3"], [300, "5"], [600, "10"], [900, "15"], [1800, "30"], [3600, "60"]], h = "", i;
+    for (i = 0; i < P.length; i++) h += '<button class="btn sm" data-set="' + P[i][0] + '">' + P[i][1] + "</button>";
+    h += '<br><button class="btn sm" data-add="60">+1 min</button><button class="btn sm" data-add="10">+10 s</button><button class="btn sm" data-add="-60">−1 min</button><button class="btn sm" data-add="-10">−10 s</button>';
+    $("tmPresets").innerHTML = h;
+    delegate($("tmPresets"), "data-set", function (v) { if (tm.run) return; tm.reset(+v); store.set("timer", tm.set); tmBtn(); drawTimers(); });
+    delegate($("tmPresets"), "data-add", function (v) { if (tm.run) return; tm.reset(Math.max(0, Math.min(86399, tm.set + (+v)))); store.set("timer", tm.set); tmBtn(); drawTimers(); });
+  })();
+  onTap($("tmStart"), function () { if (tm.run) tm.pause(); else tm.start(); tmBtn(); });
+  onTap($("tmReset"), function () { tm.reset(); tmBtn(); drawTimers(); });
+
+  var pmCfg = store.get("pomoCfg", { w: 25, s: 5, l: 15 }), pmPhase = "w", pmDone = 0;
+  function pmAdvance(sound) {
+    if (pmPhase === "w") { pmDone++; if (sound) alertEnd("Pomodoro", "Hora da pausa"); pmPhase = pmDone % 4 === 0 ? "l" : "s"; }
+    else { if (sound) alertEnd("Pomodoro", "Voltar ao foco"); pmPhase = "w"; }
+  }
+  var pm = new Countdown(function () { pmAdvance(true); pm.reset(pmCfg[pmPhase] * 60); pm.start(); pmDraw(); });
+  pm.reset(pmCfg.w * 60);
+  $("pmW").value = pmCfg.w; $("pmS").value = pmCfg.s; $("pmL").value = pmCfg.l;
+  function pmDraw() {
+    $("pmPhase").innerHTML = pmPhase === "w" ? "Foco" : (pmPhase === "s" ? "Pausa curta" : "Pausa longa");
+    $("pmPhase").style.color = pmPhase === "w" ? "#e77" : "#7d7";
+    $("pmStart").innerHTML = pm.run ? "Pausar" : "Iniciar"; $("pmStart").className = pm.run ? "btn red" : "btn green";
+    $("pmCount").innerHTML = "Ciclos de foco concluídos: " + pmDone;
+  }
+  onTap($("pmStart"), function () { if (pm.run) pm.pause(); else pm.start(); pmDraw(); });
+  onTap($("pmSkip"), function () { var r = pm.run; pmAdvance(false); pm.reset(pmCfg[pmPhase] * 60); if (r) pm.start(); pmDraw(); drawTimers(); });
+  onTap($("pmReset"), function () { pmPhase = "w"; pmDone = 0; pm.reset(pmCfg.w * 60); pmDraw(); drawTimers(); });
+  function pmCfgChange() {
+    var w = numv("pmW"), s = numv("pmS"), l = numv("pmL");
+    if (w > 0 && s > 0 && l > 0) { pmCfg = { w: w, s: s, l: l }; store.set("pomoCfg", pmCfg); if (!pm.run) { pm.reset(pmCfg[pmPhase] * 60); drawTimers(); } }
+  }
+  $("pmW").addEventListener("change", pmCfgChange, false); $("pmS").addEventListener("change", pmCfgChange, false); $("pmL").addEventListener("change", pmCfgChange, false);
+  mods.pomo = { enter: pmDraw };
+
+  function drawTimers() {
+    if (current === "watch") { setText($("swDisp"), swFmt(swMs())); setText($("tmDisp"), mmss(tm.secs())); }
+    if (current === "pomo") setText($("pmDisp"), mmss(pm.secs()));
+  }
+
+  /* ---------- alerta sonoro e visual ---------- */
+  var ringBeep = null, ringStopT = null, ringAlarm = null;
+  function alertEnd(title, label, alarm) {
+    var d = new Date();
+    $("ringTitle").innerHTML = title === "Alarme" ? pad(d.getHours()) + ":" + pad(d.getMinutes()) : title;
+    $("ringLabel").innerHTML = esc(label || "");
+    $("ringSnooze").style.display = alarm ? "inline-block" : "none";
+    ringAlarm = alarm || null;
+    $("ring").className = "";
+    document.body.className = "";
+    beep(4);
+    if (ringBeep) clearInterval(ringBeep);
+    ringBeep = setInterval(function () { beep(4); }, 2500);
+    if (ringStopT) clearTimeout(ringStopT);
+    ringStopT = setTimeout(stopRing, 5 * 60000);
+  }
+  function stopRing() { if (ringBeep) clearInterval(ringBeep); ringBeep = null; $("ring").className = "hidden"; applyNight(); }
+  onTap($("ringStop"), stopRing);
+  onTap($("ringSnooze"), function () { snoozes.push({ at: now() + 5 * 60000, l: ringAlarm ? ringAlarm.l : "" }); stopRing(); toast("Soneca: toca de novo em 5 minutos."); });
+
+  /* ---------- alarmes ---------- */
+  var alarms = store.get("alarms", []), snoozes = [], alDays = [false, false, false, false, false, false, false];
+  (function () {
+    var h = "", i;
+    for (i = 0; i < 24; i++) h += '<option value="' + i + '"' + (i === 7 ? " selected" : "") + ">" + pad(i) + "</option>";
+    $("alH").innerHTML = h; h = "";
+    for (i = 0; i < 60; i++) h += '<option value="' + i + '">' + pad(i) + "</option>";
+    $("alM").innerHTML = h;
+  })();
+  function drawAlDays() {
+    var h = "", i;
+    for (i = 0; i < 7; i++) h += '<button class="btn sm' + (alDays[i] ? " on" : "") + '" data-ald="' + i + '">' + DIAS3[i] + "</button>";
+    $("alDays").innerHTML = h;
+  }
+  delegate($("alDays"), "data-ald", function (i) { alDays[+i] = !alDays[+i]; drawAlDays(); });
+  function daysText(d) {
+    if (!d || !d.length) return "uma vez";
+    if (d.length === 7) return "todos os dias";
+    if (d.join() === "1,2,3,4,5") return "dias úteis";
+    var o = [], i; for (i = 0; i < d.length; i++) o.push(DIAS3[d[i]]); return o.join(", ");
+  }
+  function drawAlarms() {
+    var h = "", i, a;
+    for (i = 0; i < alarms.length; i++) {
+      a = alarms[i];
+      h += '<div class="card" style="overflow:hidden"><span style="font-size:48px;font-weight:200;' + (a.on ? "" : "color:#555") + '">' + pad(a.h) + ":" + pad(a.m) + '</span> <span style="font-size:20px" class="muted">' + esc(a.l || "Alarme") + " · " + daysText(a.d) + '</span><span style="float:right"><button class="btn ' + (a.on ? "green" : "") + '" data-altog="' + i + '">' + (a.on ? "Ligado" : "Desligado") + '</button><button class="btn red" data-aldel="' + i + '">Apagar</button></span></div>';
+    }
+    $("alList").innerHTML = h || '<p class="muted">Nenhum alarme criado.</p>';
+  }
+  delegate($("alList"), "data-altog", function (i) { alarms[+i].on = !alarms[+i].on; store.set("alarms", alarms); drawAlarms(); });
+  delegate($("alList"), "data-aldel", function (i) { alarms.splice(+i, 1); store.set("alarms", alarms); drawAlarms(); });
+  onTap($("alAdd"), function () {
+    var d = [], i; for (i = 0; i < 7; i++) if (alDays[i]) d.push(i);
+    alarms.push({ h: +$("alH").value, m: +$("alM").value, l: $("alL").value, d: d, on: true });
+    alarms.sort(function (a, b) { return a.h * 60 + a.m - b.h * 60 - b.m; });
+    store.set("alarms", alarms); $("alL").value = ""; alDays = [false, false, false, false, false, false, false]; drawAlDays(); drawAlarms();
+    toast("Alarme criado. Deixe esta página aberta e o iPad na tomada.");
+  });
+  mods.alarm = { enter: function () { drawAlDays(); drawAlarms(); } };
+  var lastMinute = -1;
+  function checkAlarms(d) {
+    var mk = d.getHours() * 60 + d.getMinutes(), i, a, fired = null;
+    if (mk === lastMinute) return;
+    lastMinute = mk;
+    for (i = 0; i < alarms.length; i++) {
+      a = alarms[i];
+      if (!a.on || a.h * 60 + a.m !== mk) continue;
+      if (a.d && a.d.length && a.d.indexOf(d.getDay()) < 0) continue;
+      fired = a;
+      if (!a.d || !a.d.length) { a.on = false; store.set("alarms", alarms); }
+    }
+    if (fired) alertEnd("Alarme", fired.l || "Alarme", fired);
+  }
+  function checkSnoozes() {
+    for (var i = snoozes.length - 1; i >= 0; i--) if (now() >= snoozes[i].at) { var s = snoozes.splice(i, 1)[0]; alertEnd("Alarme", s.l || "Soneca", s); }
+  }
+  function nextAlarmText() {
+    var d = new Date(), base = d.getHours() * 60 + d.getMinutes(), best = null, i, k, a, dd, mins;
+    for (i = 0; i < alarms.length; i++) {
+      a = alarms[i]; if (!a.on) continue;
+      for (k = 0; k < 8; k++) {
+        dd = (d.getDay() + k) % 7; mins = k * 1440 + a.h * 60 + a.m - base;
+        if (mins <= 0) continue;
+        if (a.d && a.d.length && a.d.indexOf(dd) < 0) continue;
+        if (best === null || mins < best.mins) best = { mins: mins, a: a, k: k };
+        break;
+      }
+    }
+    if (!best) return "";
+    return "⏰ " + pad(best.a.h) + ":" + pad(best.a.m) + (best.k === 0 ? "" : best.k === 1 ? " amanhã" : " " + DIAS3[(d.getDay() + best.k) % 7]);
+  }
+
+  /* ---------- notas ---------- */
+  var notes = store.get("notes", []), nsel = 0, saveT = null;
+  if (!notes.length) notes.push({ t: "", d: now() });
+  function noteDate(ms) { var d = new Date(ms); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function renderNoteList() {
+    var html = "", i;
+    for (i = 0; i < notes.length; i++) html += '<div class="n tap' + (i === nsel ? " sel" : "") + '" data-ni="' + i + '">' + esc(notes[i].t.split("\n")[0] || "(vazia)") + "<small>" + noteDate(notes[i].d) + "</small></div>";
+    $("noteList").innerHTML = html;
+  }
+  delegate($("noteList"), "data-ni", function (i) { saveNotes(); nsel = +i; openNote(); });
+  function openNote() { $("noteTxt").value = notes[nsel].t; renderNoteList(); }
+  function saveNotes() {
+    if (saveT) { clearTimeout(saveT); saveT = null; }
+    if (store.set("notes", notes)) $("noteMsg").innerHTML = "Salvo às " + noteDate(now()).substr(6);
+  }
+  $("noteTxt").addEventListener("input", function () {
+    notes[nsel].t = this.value; notes[nsel].d = now();
+    if (saveT) clearTimeout(saveT);
+    saveT = setTimeout(function () { saveNotes(); renderNoteList(); }, 1000);
+  }, false);
+  $("noteTxt").addEventListener("blur", function () { saveNotes(); renderNoteList(); }, false);
+  onTap($("noteNew"), function () { saveNotes(); notes.unshift({ t: "", d: now() }); nsel = 0; openNote(); saveNotes(); $("noteTxt").focus(); });
+  onTap($("noteDel"), function () {
+    if (!window.confirm("Apagar esta nota?")) return;
+    notes.splice(nsel, 1); if (!notes.length) notes.push({ t: "", d: now() });
+    if (nsel >= notes.length) nsel = notes.length - 1;
+    openNote(); saveNotes();
+  });
+  mods.notes = { enter: openNote, leave: saveNotes };
+
+  /* ---------- listas ---------- */
+  var lists = store.get("lists", [{ n: "Compras", i: [] }, { n: "Tarefas", i: [] }]), lsel = 0;
+  function saveLists() { store.set("lists", lists); }
+  function drawLists() {
+    var h = "", i, L = lists[lsel];
+    for (i = 0; i < lists.length; i++) h += '<button class="btn' + (i === lsel ? " on" : "") + '" data-lst="' + i + '">' + esc(lists[i].n) + " (" + pendingCount(lists[i]) + ")</button>";
+    $("tdLists").innerHTML = h; h = "";
+    for (i = 0; i < L.i.length; i++) h += '<div class="item tap' + (L.i[i].c ? " done" : "") + '" data-it="' + i + '"><span class="box">' + (L.i[i].c ? "✓" : "") + "</span>" + esc(L.i[i].t) + "</div>";
+    $("tdItems").innerHTML = h || '<p class="muted">Lista vazia.</p>';
+  }
+  function pendingCount(L) { var n = 0; for (var i = 0; i < L.i.length; i++) if (!L.i[i].c) n++; return n; }
+  delegate($("tdLists"), "data-lst", function (i) { lsel = +i; drawLists(); });
+  delegate($("tdItems"), "data-it", function (i) { var it = lists[lsel].i[+i]; it.c = !it.c; saveLists(); drawLists(); });
+  function tdAdd() {
+    var t = $("tdNew").value.replace(/^\s+|\s+$/g, ""); if (!t) return;
+    lists[lsel].i.push({ t: t, c: false }); saveLists(); $("tdNew").value = ""; drawLists();
+  }
+  onTap($("tdAdd"), tdAdd);
+  $("tdNew").addEventListener("keydown", function (e) { if (e.keyCode === 13) tdAdd(); }, false);
+  onTap($("tdClear"), function () { var o = [], L = lists[lsel], i; for (i = 0; i < L.i.length; i++) if (!L.i[i].c) o.push(L.i[i]); L.i = o; saveLists(); drawLists(); });
+  onTap($("tdNewList"), function () { var n = window.prompt("Nome da nova lista:"); if (!n) return; lists.push({ n: n, i: [] }); lsel = lists.length - 1; saveLists(); drawLists(); });
+  onTap($("tdDelList"), function () {
+    if (!window.confirm("Apagar a lista \"" + lists[lsel].n + "\"?")) return;
+    lists.splice(lsel, 1); if (!lists.length) lists.push({ n: "Lista", i: [] }); lsel = 0; saveLists(); drawLists();
+  });
+  mods.todo = { enter: drawLists };
+
+  /* ---------- calculadoras medicas ---------- */
+  function sel(id, opts) { var h = '<select class="inp" id="' + id + '">', i; for (i = 0; i < opts.length; i++) h += '<option value="' + opts[i][0] + '">' + opts[i][1] + "</option>"; return h + "</select>"; }
+  function fld(id, label, w, extra) { return '<div class="field"><label>' + label + '</label><input class="inp" type="number" step="any" id="' + id + '" style="width:' + (w || 140) + 'px"' + (extra || "") + "></div>"; }
+  function fsel(id, label, opts) { return '<div class="field"><label>' + label + "</label>" + sel(id, opts) + "</div>"; }
+  var SEXO = [["m", "Masculino"], ["f", "Feminino"]], SIMNAO = [["0", "Não"], ["1", "Sim"]];
+  var MED = [
+    { k: "gcs", n: "Glasgow (GCS-P)", h: function () {
+      return fsel("gE", "Abertura ocular", [["4", "4 · Espontânea"], ["3", "3 · Ao som"], ["2", "2 · À pressão"], ["1", "1 · Ausente"], ["NT", "NT · Não testável"]]) + "<br>" +
+        fsel("gV", "Resposta verbal", [["5", "5 · Orientada"], ["4", "4 · Confusa"], ["3", "3 · Palavras"], ["2", "2 · Sons"], ["1", "1 · Ausente"], ["NT", "NT · Não testável (ex.: intubado)"]]) + "<br>" +
+        fsel("gM", "Resposta motora", [["6", "6 · Obedece comandos"], ["5", "5 · Localiza"], ["4", "4 · Flexão normal (retirada)"], ["3", "3 · Flexão anormal"], ["2", "2 · Extensão"], ["1", "1 · Ausente"], ["NT", "NT · Não testável"]]) + "<br>" +
+        fsel("gP", "Reatividade pupilar", [["0", "Ambas reagem (0)"], ["1", "Uma não reage (1)"], ["2", "Nenhuma reage (2)"]]);
+    }, c: function () {
+      var e = $("gE").value, v = $("gV").value, m = $("gM").value, p = +$("gP").value;
+      if (e === "NT" || v === "NT" || m === "NT") return "GCS não somável: <b>E" + e + " V" + v + " M" + m + "</b><br><span class='small muted'>Descreva os componentes em vez de somar.</span>";
+      var t = +e + +v + +m, cls = t >= 13 ? "leve (13–15)" : t >= 9 ? "moderado (9–12)" : "grave (3–8)";
+      return "GCS <b>" + t + "</b> (E" + e + " V" + v + " M" + m + ") · TCE " + cls + "<br>GCS-P <b>" + (t - p) + "</b> <span class='small muted'>(GCS − escore pupilar; Brennan 2018)</span>";
+    } },
+    { k: "ich", n: "ICH score", h: function () {
+      return fsel("iG", "Glasgow", [["0", "13–15"], ["1", "5–12"], ["2", "3–4"]]) + fsel("iV", "Volume ≥ 30 mL", SIMNAO) + "<br>" +
+        fsel("iI", "Inundação ventricular", SIMNAO) + fsel("iT", "Origem infratentorial", SIMNAO) + fsel("iA", "Idade ≥ 80 anos", SIMNAO);
+    }, c: function () {
+      var s = +$("iG").value + +$("iV").value + +$("iI").value + +$("iT").value + +$("iA").value;
+      var mort = ["0%", "13%", "26%", "72%", "97%", "100%", "sem pacientes na coorte (presumida ~100%)"];
+      return "ICH score <b>" + s + "</b> · mortalidade em 30 dias na coorte original: <b>" + mort[s] + "</b><br><span class='small muted'>Hemphill et al., Stroke 2001 (n = 152). Não usar isoladamente para limitar suporte.</span>";
+    } },
+    { k: "abc", n: "Volume ABC/2", h: function () {
+      return fld("aA", "A · maior diâmetro (cm)") + fld("aB", "B · perpendicular a A (cm)") + fld("aC", "C · altura (cm)") +
+        "<div class='small muted'>C = nº de cortes com sangramento × espessura do corte (cm). Kothari 1996.</div>";
+    }, c: function () {
+      var a = numv("aA"), b = numv("aB"), c = numv("aC");
+      if (a === null || b === null || c === null) return "";
+      var v = a * b * c / 2;
+      return "Volume estimado <b>" + fmtN(v, 1) + " mL</b>" + (v >= 30 ? " · ≥ 30 mL (pontua no ICH score)" : "");
+    } },
+    { k: "ppc", n: "PAM e PPC", h: function () { return fld("pS", "PAS (mmHg)") + fld("pD", "PAD (mmHg)") + fld("pI", "PIC (mmHg)"); },
+      c: function () {
+        var s = numv("pS"), d = numv("pD"), i = numv("pI");
+        if (s === null || d === null) return "";
+        var pam = (s + 2 * d) / 3, r = "PAM <b>" + fmtN(pam, 0) + " mmHg</b>";
+        if (i !== null) r += "<br>PPC = PAM − PIC = <b>" + fmtN(pam - i, 0) + " mmHg</b> <span class='small muted'>(alvo BTF 4ª ed.: 60–70 mmHg)</span>";
+        return r;
+      } },
+    { k: "imc", n: "IMC, SC e peso ideal", h: function () { return fsel("bS", "Sexo", SEXO) + fld("bW", "Peso (kg)") + fld("bH", "Altura (cm)"); },
+      c: function () {
+        var w = numv("bW"), h = numv("bH"), f = $("bS").value === "f";
+        if (w === null || h === null || h <= 0) return "";
+        var imc = w / Math.pow(h / 100, 2), sc = Math.sqrt(h * w / 3600), ibw = (f ? 45.5 : 50) + 2.3 * (h / 2.54 - 60);
+        var cl = imc < 18.5 ? "baixo peso" : imc < 25 ? "eutrofia" : imc < 30 ? "sobrepeso" : imc < 35 ? "obesidade I" : imc < 40 ? "obesidade II" : "obesidade III";
+        return "IMC <b>" + fmtN(imc, 1) + " kg/m²</b> (" + cl + ")<br>Superfície corporal <b>" + fmtN(sc, 2) + " m²</b> <span class='small muted'>(Mosteller)</span><br>Peso ideal <b>" + fmtN(ibw, 1) + " kg</b> <span class='small muted'>(Devine; válido a partir de 152 cm)</span>";
+      } },
+    { k: "clcr", n: "Clearance de creatinina", h: function () { return fsel("cS", "Sexo", SEXO) + fld("cA", "Idade (anos)") + fld("cW", "Peso (kg)") + fld("cC", "Creatinina (mg/dL)"); },
+      c: function () {
+        var a = numv("cA"), w = numv("cW"), cr = numv("cC");
+        if (a === null || w === null || !cr) return "";
+        var v = (140 - a) * w / (72 * cr) * ($("cS").value === "f" ? 0.85 : 1);
+        return "ClCr <b>" + fmtN(v, 0) + " mL/min</b> <span class='small muted'>(Cockcroft-Gault, peso informado)</span>";
+      } },
+    { k: "na", n: "Sódio e osmolaridade", h: function () { return fld("nN", "Na (mEq/L)") + fld("nG", "Glicose (mg/dL)") + fld("nU", "Ureia (mg/dL)"); },
+      c: function () {
+        var na = numv("nN"), g = numv("nG"), u = numv("nU"), r = "";
+        if (na === null || g === null) return "";
+        if (g > 100) r += "Na corrigido <b>" + fmtN(na + 0.016 * (g - 100), 1) + "</b> (Katz, 1,6) · <b>" + fmtN(na + 0.024 * (g - 100), 1) + "</b> (Hillier, 2,4)<br>";
+        else r += "Glicose ≤ 100 mg/dL: sem correção do Na.<br>";
+        if (u !== null) r += "Osmolaridade calculada <b>" + fmtN(2 * na + g / 18 + u / 6, 0) + " mOsm/L</b> <span class='small muted'>(2·Na + glic/18 + ureia/6; ref. ≈ 275–295)</span>";
+        return r;
+      } },
+    { k: "inf", n: "Infusão contínua", h: function () { return fld("fD", "Dose (mcg/kg/min)") + fld("fW", "Peso (kg)") + fld("fC", "Concentração (mcg/mL)") + "<div class='small muted'>Ex.: noradrenalina 4 mg em 250 mL = 16 mcg/mL.</div>"; },
+      c: function () {
+        var d = numv("fD"), w = numv("fW"), c = numv("fC");
+        if (d === null || w === null || !c) return "";
+        return "Vazão <b>" + fmtN(d * w * 60 / c, 1) + " mL/h</b>";
+      } },
+    { k: "esc", n: "Escalas de referência", h: function () {
+      function tbl(t, rows) { var h = "<h3>" + t + "</h3><table class='tbl'>", i; for (i = 0; i < rows.length; i++) h += "<tr><td>" + rows[i][0] + "</td><td>" + rows[i][1] + "</td></tr>"; return h + "</table>"; }
+      return tbl("Hunt e Hess", [["I", "Assintomático ou cefaleia leve e discreta rigidez de nuca"], ["II", "Cefaleia moderada a grave, rigidez de nuca, sem déficit além de paralisia de nervo craniano"], ["III", "Sonolência, confusão ou déficit focal leve"], ["IV", "Estupor, hemiparesia moderada a grave, possível rigidez de descerebração precoce e distúrbios vegetativos"], ["V", "Coma profundo, rigidez de descerebração, aspecto moribundo"]]) +
+        tbl("WFNS", [["I", "GCS 15, sem déficit motor"], ["II", "GCS 13–14, sem déficit motor"], ["III", "GCS 13–14, com déficit motor"], ["IV", "GCS 7–12, com ou sem déficit"], ["V", "GCS 3–6, com ou sem déficit"]]) +
+        tbl("Fisher modificada", [["0", "Sem HSA e sem HIV"], ["1", "HSA fina ou focal, sem HIV"], ["2", "HSA fina ou focal, com HIV"], ["3", "HSA espessa, sem HIV"], ["4", "HSA espessa, com HIV"]]) +
+        tbl("Rankin modificada", [["0", "Sem sintomas"], ["1", "Sem incapacidade significativa; realiza atividades habituais"], ["2", "Incapacidade leve; não realiza todas as atividades prévias, mas cuida de si sem ajuda"], ["3", "Incapacidade moderada; precisa de alguma ajuda, mas anda sem assistência"], ["4", "Moderadamente grave; não anda nem cuida do corpo sem ajuda"], ["5", "Grave; acamado, incontinente, cuidados constantes"], ["6", "Óbito"]]);
+    }, c: function () { return ""; } }
+  ];
+  var medCur = 0;
+  function medOpen(i) {
+    medCur = i;
+    var h = "", j;
+    for (j = 0; j < MED.length; j++) h += '<button class="btn' + (j === i ? " on" : "") + '" data-med="' + j + '">' + MED[j].n + "</button>";
+    $("medNav").innerHTML = h;
+    $("medBody").innerHTML = '<div class="card"><h3 style="margin-top:0">' + MED[i].n + "</h3>" + MED[i].h() + '<div class="result" id="medOut"></div></div><p class="small muted">Ferramenta de apoio. Confira os valores antes de qualquer decisão clínica.</p>';
+    medCalc();
+  }
+  function medCalc() { var o = $("medOut"); if (o) o.innerHTML = MED[medCur].c(); }
+  delegate($("medNav"), "data-med", function (i) { medOpen(+i); });
+  $("medBody").addEventListener("input", medCalc, false);
+  $("medBody").addEventListener("change", medCalc, false);
+  mods.med = { enter: function () { if (!$("medOut")) medOpen(0); } };
+
+  /* ---------- conversor ---------- */
+  var CV = {
+    "Comprimento": [["mm", 0.001], ["cm", 0.01], ["m", 1], ["km", 1000], ["polegada", 0.0254], ["pé", 0.3048], ["jarda", 0.9144], ["milha", 1609.344]],
+    "Massa": [["mg", 1e-6], ["g", 0.001], ["kg", 1], ["onça", 0.028349523125], ["libra", 0.45359237], ["tonelada", 1000]],
+    "Volume": [["mL", 0.001], ["L", 1], ["colher de chá", 0.005], ["colher de sopa", 0.015], ["xícara", 0.24], ["onça fluida (EUA)", 0.0295735295625], ["galão (EUA)", 3.785411784], ["m³", 1000]],
+    "Temperatura": [["°C", "C"], ["°F", "F"], ["K", "K"]],
+    "Velocidade": [["km/h", 1 / 3.6], ["m/s", 1], ["mph", 0.44704], ["nó", 0.514444]],
+    "Pressão": [["mmHg", 133.322387415], ["cmH₂O", 98.0665], ["kPa", 1000], ["atm", 101325], ["psi", 6894.757], ["bar", 100000]],
+    "Glicose": [["mg/dL", 1], ["mmol/L", 18.016]],
+    "Tempo": [["segundo", 1], ["minuto", 60], ["hora", 3600], ["dia", 86400], ["semana", 604800]],
+    "Dados": [["byte", 1], ["KB", 1024], ["MB", 1048576], ["GB", 1073741824], ["TB", 1099511627776]]
+  };
+  var cvCat = "Comprimento";
+  function toBase(v, u) { if (u === "C") return v; if (u === "F") return (v - 32) * 5 / 9; if (u === "K") return v - 273.15; return v * u; }
+  function fromBase(v, u) { if (u === "C") return v; if (u === "F") return v * 9 / 5 + 32; if (u === "K") return v + 273.15; return v / u; }
+  function cvFmt(x) { if (!isFinite(x)) return "—"; var a = Math.abs(x); var s = (a !== 0 && (a < 0.001 || a >= 1e9)) ? x.toExponential(4) : String(parseFloat(x.toPrecision(8))); return s.replace(".", ","); }
+  function cvCats() {
+    var h = "", k;
+    for (k in CV) if (CV.hasOwnProperty(k)) h += '<button class="btn sm' + (k === cvCat ? " on" : "") + '" data-cv="' + k + '">' + k + "</button>";
+    $("cvCats").innerHTML = h;
+    var U = CV[cvCat], o = "", i;
+    for (i = 0; i < U.length; i++) o += '<option value="' + i + '">' + U[i][0] + "</option>";
+    $("cvFrom").innerHTML = o; $("cvTo").innerHTML = o; $("cvTo").selectedIndex = Math.min(1, U.length - 1);
+    cvRun();
+  }
+  function cvRun() {
+    var U = CV[cvCat], v = numv("cvVal"), f = U[+$("cvFrom").value], t = U[+$("cvTo").value], i, h = "";
+    if (v === null) { $("cvOut").innerHTML = ""; $("cvAll").innerHTML = ""; return; }
+    var b = toBase(v, f[1]);
+    $("cvOut").innerHTML = cvFmt(v) + " " + f[0] + " = <b>" + cvFmt(fromBase(b, t[1])) + " " + t[0] + "</b>";
+    for (i = 0; i < U.length; i++) h += '<div class="row">' + U[i][0] + '<span class="r">' + cvFmt(fromBase(b, U[i][1])) + "</span></div>";
+    $("cvAll").innerHTML = h;
+  }
+  delegate($("cvCats"), "data-cv", function (k) { cvCat = k; cvCats(); });
+  $("cvVal").addEventListener("input", cvRun, false);
+  $("cvFrom").addEventListener("change", cvRun, false); $("cvTo").addEventListener("change", cvRun, false);
+  onTap($("cvSwap"), function () { var a = $("cvFrom").selectedIndex; $("cvFrom").selectedIndex = $("cvTo").selectedIndex; $("cvTo").selectedIndex = a; cvRun(); });
+  mods.conv = { enter: function () { if (!$("cvFrom").options.length) cvCats(); } };
+
+  /* ---------- desenho ---------- */
+  var cv = $("drawCv"), cx = cv.getContext("2d"), dColor = "#111111", dSize = 6, dLast = null, dDirty = false;
+  (function () {
+    var C = ["#111111", "#e53935", "#fb8c00", "#fdd835", "#43a047", "#1e88e5", "#8e24aa", "#6d4c41", "#ffffff"], h = "", i;
+    for (i = 0; i < C.length; i++) h += '<span class="sw tap' + (i === 0 ? " on" : "") + '" data-col="' + C[i] + '" style="background:' + C[i] + '"></span>';
+    h += ' <button class="btn sm" data-size="3">Fino</button><button class="btn sm on" data-size="6">Médio</button><button class="btn sm" data-size="16">Grosso</button><button class="btn sm" data-size="40">Borracha</button><button class="btn sm red" data-clear="1">Limpar</button>';
+    $("drawTools").innerHTML = h;
+  })();
+  function markOn(box, attr, el) { var a = box.querySelectorAll("[" + attr + "]"), i; for (i = 0; i < a.length; i++) a[i].className = a[i].className.replace(/\s?\bon\b/g, ""); el.className += " on"; }
+  delegate($("drawTools"), "data-col", function (c, el) { dColor = c; markOn($("drawTools"), "data-col", el); });
+  delegate($("drawTools"), "data-size", function (s, el) {
+    dSize = +s; markOn($("drawTools"), "data-size", el);
+    if (s === "40") { dColor = "#ffffff"; } else if (dColor === "#ffffff") { var on = $("drawTools").querySelector(".sw.on"); dColor = on ? on.getAttribute("data-col") : "#111111"; }
+  });
+  delegate($("drawTools"), "data-clear", function () { if (!window.confirm("Limpar o desenho?")) return; cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); dDirty = true; saveDrawing(); });
+  function pt(e) { var t = e.touches ? e.touches[0] : e, r = cv.getBoundingClientRect(); return { x: t.clientX - r.left, y: t.clientY - r.top }; }
+  function dStart(e) { e.preventDefault(); dLast = pt(e); cx.beginPath(); cx.fillStyle = dColor; cx.arc(dLast.x, dLast.y, dSize / 2, 0, 6.2832); cx.fill(); dDirty = true; }
+  function dMove(e) {
+    if (!dLast) return; e.preventDefault();
+    var p = pt(e);
+    cx.strokeStyle = dColor; cx.lineWidth = dSize; cx.lineCap = "round"; cx.lineJoin = "round";
+    cx.beginPath(); cx.moveTo(dLast.x, dLast.y); cx.lineTo(p.x, p.y); cx.stroke();
+    dLast = p;
+  }
+  function dEnd() { dLast = null; }
+  cv.addEventListener("touchstart", dStart, false); cv.addEventListener("touchmove", dMove, false); cv.addEventListener("touchend", dEnd, false);
+  cv.addEventListener("mousedown", dStart, false); cv.addEventListener("mousemove", dMove, false); window.addEventListener("mouseup", dEnd, false);
+  function saveDrawing() { if (dDirty) { try { store.set("drawing", cv.toDataURL("image/png")); } catch (e) {} dDirty = false; } }
+  mods.draw = {
+    enter: function () {
+      var w = window.innerWidth, h = window.innerHeight - 56 - 66;
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w; cv.height = h; cx.fillStyle = "#fff"; cx.fillRect(0, 0, w, h);
+        var src = store.get("drawing", null);
+        if (src) { var im = new Image(); im.onload = function () { cx.drawImage(im, 0, 0); }; im.src = src; }
+      }
+    },
+    leave: saveDrawing
+  };
+
+  function lsKeys() { var o = [], i; try { for (i = 0; i < window.localStorage.length; i++) o.push(window.localStorage.key(i)); } catch (e) {} return o; }
+  /* ---------- porta-retratos ---------- */
+  var photos = store.get("photos", []), phSel = {};
+  function drawPhotos() {
+    var h = "", i;
+    for (i = 0; i < photos.length; i++) h += '<span class="thumb tap' + (phSel[i] ? " sel" : "") + '" data-ph="' + i + '" style="background-image:url(' + photos[i] + ')"></span>';
+    $("phGrid").innerHTML = h || '<p class="muted">Adicione fotos da Fototeca do iPad.</p>';
+    var used = usage();
+    $("phMsg").innerHTML = photos.length + " foto(s). Toque numa foto para selecionar. Espaço usado ≈ " + Math.round(used / 1024) + " KB de ~5000 KB.";
+  }
+  delegate($("phGrid"), "data-ph", function (i) { phSel[i] = !phSel[i]; drawPhotos(); });
+  onTap($("phDel"), function () {
+    var o = [], i; for (i = 0; i < photos.length; i++) if (!phSel[i]) o.push(photos[i]);
+    if (o.length === photos.length) { toast("Selecione as fotos tocando nelas."); return; }
+    photos = o; phSel = {}; store.set("photos", photos); drawPhotos();
+  });
+  function exifOrientation(buf) {
+    try {
+      var v = new DataView(buf); if (v.getUint16(0) !== 0xFFD8) return 1;
+      var off = 2, len = v.byteLength;
+      while (off < len - 4) {
+        var mk = v.getUint16(off); off += 2;
+        if (mk === 0xFFE1) {
+          if (v.getUint32(off + 2) !== 0x45786966) return 1;
+          var t = off + 8, le = v.getUint16(t) === 0x4949, ifd = t + v.getUint32(t + 4, le), n = v.getUint16(ifd, le), i;
+          for (i = 0; i < n; i++) if (v.getUint16(ifd + 2 + i * 12, le) === 0x0112) return v.getUint16(ifd + 2 + i * 12 + 8, le);
+          return 1;
+        } else if ((mk & 0xFF00) !== 0xFF00) break;
+        else off += v.getUint16(off);
+      }
+    } catch (e) {}
+    return 1;
+  }
+  function addPhoto(file, done) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var ori = exifOrientation(fr.result), url = (window.URL || window.webkitURL).createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var MAX = 1024, s = Math.min(1, MAX / Math.max(im.width, im.height)), w = Math.round(im.width * s), h = Math.round(im.height * s);
+        var c = document.createElement("canvas"), g = c.getContext("2d"), rot = ori >= 5;
+        c.width = rot ? h : w; c.height = rot ? w : h;
+        if (ori === 3 || ori === 4) g.transform(-1, 0, 0, -1, w, h);
+        else if (ori === 6 || ori === 5) g.transform(0, 1, -1, 0, h, 0);
+        else if (ori === 8 || ori === 7) g.transform(0, -1, 1, 0, 0, w);
+        g.drawImage(im, 0, 0, w, h);
+        (window.URL || window.webkitURL).revokeObjectURL(url);
+        var data = c.toDataURL("image/jpeg", 0.7);
+        photos.push(data);
+        if (!store.set("photos", photos)) { photos.pop(); done(false); return; }
+        done(true);
+      };
+      im.onerror = function () { done(true); };
+      im.src = url;
+    };
+    fr.readAsArrayBuffer(file.slice ? file.slice(0, 131072) : file);
+  }
+  $("phIn").addEventListener("change", function () {
+    var files = this.files, i = 0, input = this;
+    function next(ok) {
+      if (ok === false) { toast("Memória cheia: apague fotos antigas para adicionar novas."); input.value = ""; drawPhotos(); return; }
+      if (i >= files.length) { input.value = ""; drawPhotos(); return; }
+      $("phMsg").innerHTML = "Processando foto " + (i + 1) + " de " + files.length + "...";
+      addPhoto(files[i++], next);
+    }
+    next(true);
+  }, false);
+  var slT = null, slI = 0, slBuf = 0;
+  function slideShow() {
+    if (!photos.length) return;
+    var el = $("sl" + slBuf), other = $("sl" + (1 - slBuf));
+    el.style.backgroundImage = "url(" + photos[slI % photos.length] + ")";
+    el.className = "sl vis"; other.className = "sl";
+    slBuf = 1 - slBuf; slI++;
+  }
+  onTap($("phPlay"), function () {
+    if (!photos.length) { toast("Adicione fotos primeiro."); return; }
+    var d = new Date(); $("slideClock").innerHTML = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    $("slide").className = ""; slI = 0; slideShow();
+    slT = setInterval(slideShow, (+$("phInt").value) * 1000);
+    store.set("phInt", $("phInt").value);
+  });
+  onTap($("slide"), function () { clearInterval(slT); slT = null; $("slide").className = "hidden"; });
+  $("phInt").value = store.get("phInt", "10");
+  mods.photos = { enter: drawPhotos };
+
+  /* ---------- sorteio ---------- */
+  var DF = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  delegate($("p-luck"), "data-dice", function (n) {
+    var h = "", s = 0, i, r; n = +n;
+    for (i = 0; i < n; i++) { r = rnd(1, 6); s += r; h += '<span class="dice">' + r + "</span>"; }
+    $("dcOut").innerHTML = h; $("dcSum").innerHTML = n > 1 ? "Soma: <b>" + s + "</b>" : "";
+  });
+  onTap($("coin"), function () { $("dcOut").innerHTML = '<span class="dice" style="width:260px;font-size:50px">' + (Math.random() < 0.5 ? "Cara" : "Coroa") + "</span>"; $("dcSum").innerHTML = ""; });
+  onTap($("rnGo"), function () { var a = numv("rnA"), b = numv("rnB"); if (a === null || b === null) return; if (a > b) { var t = a; a = b; b = t; } $("rnOut").innerHTML = " <b>" + rnd(Math.ceil(a), Math.floor(b)) + "</b>"; });
+  function lsItems() { var a = $("lsTxt").value.split("\n"), o = [], i; for (i = 0; i < a.length; i++) if (a[i].replace(/\s/g, "")) o.push(a[i]); store.set("luckList", $("lsTxt").value); return o; }
+  onTap($("lsGo"), function () { var a = lsItems(); if (a.length) $("lsOut").innerHTML = "<b>" + esc(a[rnd(0, a.length - 1)]) + "</b>"; });
+  onTap($("lsShuf"), function () {
+    var a = lsItems(), i, j, t;
+    for (i = a.length - 1; i > 0; i--) { j = rnd(0, i); t = a[i]; a[i] = a[j]; a[j] = t; }
+    var h = ""; for (i = 0; i < a.length; i++) h += (i + 1) + ". " + esc(a[i]) + "<br>";
+    $("lsOut").innerHTML = '<span style="font-size:22px">' + h + "</span>";
+  });
+  $("lsTxt").value = store.get("luckList", "");
+
+  /* ---------- ajustes ---------- */
+  function settings() { return store.get("settings", { night: false, na: 22, nb: 7, awake: false, start: "home" }); }
+  function drawSettings() {
+    var st = settings();
+    $("stNight").innerHTML = st.night ? "Ligado" : "Desligado"; $("stNight").className = st.night ? "btn green" : "btn";
+    $("stAwake").innerHTML = st.awake ? "Ligado" : "Desligado"; $("stAwake").className = st.awake ? "btn green" : "btn";
+    $("stNightA").value = st.na; $("stNightB").value = st.nb; $("stStart").value = st.start;
+  }
+  function setSetting(k, v) { var st = settings(); st[k] = v; store.set("settings", st); drawSettings(); }
+  (function () {
+    var h = "", i;
+    for (i = 0; i < 24; i++) h += '<option value="' + i + '">' + pad(i) + ":00</option>";
+    $("stNightA").innerHTML = h; $("stNightB").innerHTML = h;
+    h = '<option value="home">Tela inicial</option><option value="last">Última tela usada</option>';
+    for (i = 0; i < MODS.length; i++) if (MODS[i][0] !== "radio") h += '<option value="' + MODS[i][0] + '">' + MODS[i][2] + "</option>";
+    $("stStart").innerHTML = h;
+  })();
+  onTap($("stNight"), function () { setSetting("night", !settings().night); });
+  onTap($("stAwake"), function () { setSetting("awake", !settings().awake); keepAwake(); });
+  $("stNightA").addEventListener("change", function () { setSetting("na", +this.value); }, false);
+  $("stNightB").addEventListener("change", function () { setSetting("nb", +this.value); }, false);
+  $("stStart").addEventListener("change", function () { setSetting("start", this.value); }, false);
+  function usage() { var u = 0, ks = lsKeys(), i; for (i = 0; i < ks.length; i++) u += (window.localStorage.getItem(ks[i]) || "").length; return u; }
+  onTap($("stExport"), function () {
+    var o = {}, ks = lsKeys(), i; for (i = 0; i < ks.length; i++) if (ks[i].indexOf("pn_") === 0) o[ks[i]] = window.localStorage.getItem(ks[i]);
+    $("stData").value = JSON.stringify(o);
+    $("stData").focus(); $("stData").select();
+    $("stUse").innerHTML = "Copie este texto (inclui fotos) e guarde numa nota ou e-mail.";
+  });
+  onTap($("stImport"), function () {
+    var o; try { o = JSON.parse($("stData").value); } catch (e) { toast("Texto inválido."); return; }
+    if (!window.confirm("Substituir os dados atuais pela cópia?")) return;
+    for (var k in o) if (o.hasOwnProperty(k) && k.indexOf("pn_") === 0) { try { window.localStorage.setItem(k, o[k]); } catch (e) { toast("Faltou espaço ao restaurar."); } }
+    window.location.reload();
+  });
+  onTap($("stWipe"), function () {
+    if (!window.confirm("Apagar TODOS os dados do painel (notas, listas, fotos, alarmes)?")) return;
+    var ks = lsKeys(), k; for (k = 0; k < ks.length; k++) if (ks[k].indexOf("pn_") === 0) window.localStorage.removeItem(ks[k]);
+    window.location.reload();
+  });
+  mods.settings = { enter: function () { drawSettings(); $("stUse").innerHTML = "Espaço usado ≈ " + Math.round(usage() / 1024) + " KB de ~5000 KB."; } };
+
+  /* manter tela acesa: truque classico para iOS < 10 (navegacao interrompida a cada 15 s) */
+  var awakeT = null;
+  function keepAwake() {
+    if (awakeT) { clearInterval(awakeT); awakeT = null; }
+    if (!settings().awake || !/iP(ad|hone|od).+OS [5-9]_/.test(navigator.userAgent)) return;
+    awakeT = setInterval(function () {
+      if (document.hidden) return;
+      window.location.href = window.location.href.split("#")[0];
+      setTimeout(window.stop, 0);
+    }, 15000);
+  }
+
+  /* ---------- relogio global (um so timer para tudo) ---------- */
+  var lastSec = -1, lastBarMin = -1, lastWx = 0;
+  function drawBar() {
+    var d = new Date(), w = store.get("wxCache", null);
+    $("barInfo").innerHTML = (w && w.data ? wxIcon(w.data.current.weather_code) + " " + Math.round(w.data.current.temperature_2m) + "° · " : "") + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function tick() {
+    var d = new Date(), s = d.getSeconds();
+    tm.check(); pm.check();
+    if (current === "watch" || current === "pomo") drawTimers();
+    if (s === lastSec) return;
+    lastSec = s;
+    checkAlarms(d); checkSnoozes();
+    if (current === "clock") drawClock();
+    if (d.getMinutes() !== lastBarMin) {
+      lastBarMin = d.getMinutes(); drawBar();
+      if (!$("slide").className) setText($("slideClock"), pad(d.getHours()) + ":" + pad(d.getMinutes()));
+    }
+    if (now() - lastWx > 30 * 60000 && (current === "clock" || current === "home" || current === "weather")) { lastWx = now(); weatherMaybe(); }
+  }
+  setInterval(tick, 100);
+
+  /* cache offline (Application Cache, suportado no iOS 9) */
+  if (window.applicationCache) {
+    window.applicationCache.addEventListener("updateready", function () { try { window.applicationCache.swapCache(); } catch (e) {} window.location.reload(); }, false);
+  }
+
+  keepAwake();
+  drawBar();
+  var st0 = settings(), first = st0.start === "last" ? store.get("last", "home") : st0.start;
+  if (!$("p-" + first) || first === "radio") first = "home";
+  go(first);
+  window._painel = { go: go, alertEnd: alertEnd, stopRing: stopRing };
+})();
+</script>
+</body>
+</html>
