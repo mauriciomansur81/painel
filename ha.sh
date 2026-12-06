@@ -1,0 +1,67 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Ajuda para o Home Assistant no Termux (S9 do Mauricio)
+# Uso: curl -sL mauriciomansur81.github.io/painel/ha.sh | bash
+
+ok()   { echo; echo "  OK: $1"; }
+aviso(){ echo; echo "  ATENCAO: $1"; }
+erro() { echo; echo "  ERRO: $1"; echo "  >>> Mande um print desta tela para o Claude."; exit 1; }
+
+PASTA="$HOME/HomeAssistant-Termux"
+CONFIG="$PASTA/haconfig"
+VERSAO_SONOFF="3.13.3"
+
+echo "=============================================="
+echo "  Preparando o Home Assistant (aguarde)..."
+echo "=============================================="
+
+# 1. Ferramentas
+for p in curl unzip; do
+  command -v "$p" >/dev/null 2>&1 || pkg install -y "$p" >/dev/null 2>&1 || erro "nao consegui instalar $p"
+done
+ok "ferramentas prontas"
+
+# 2. Pasta do Home Assistant
+[ -f "$PASTA/home-assistant-core.sh" ] || erro "nao achei a pasta HomeAssistant-Termux"
+mkdir -p "$CONFIG/custom_components" || erro "nao consegui criar a pasta de configuracao"
+ok "pasta de configuracao: $CONFIG"
+
+# 3. Instalar o SonoffLAN
+TMP="$(mktemp -d)"
+curl -sfL -o "$TMP/sonoff.zip" "${SONOFF_URL:-https://github.com/AlexxIT/SonoffLAN/archive/refs/tags/v$VERSAO_SONOFF.zip}" || erro "falhou o download do SonoffLAN"
+unzip -q "$TMP/sonoff.zip" -d "$TMP" || erro "falhou ao descompactar o SonoffLAN"
+rm -rf "$CONFIG/custom_components/sonoff"
+mv "$TMP"/SonoffLAN-*/custom_components/sonoff "$CONFIG/custom_components/" || erro "falhou ao copiar o SonoffLAN"
+rm -rf "$TMP"
+[ -f "$CONFIG/custom_components/sonoff/manifest.json" ] || erro "o SonoffLAN nao ficou no lugar certo"
+ok "SonoffLAN $VERSAO_SONOFF instalado"
+
+# 4. Correcao para Android antigo (erros 'Function not implemented')
+if ! grep -q "PROOT_NO_SECCOMP" "$PASTA/home-assistant-core.sh"; then
+  sed -i '2i export PROOT_NO_SECCOMP=1' "$PASTA/home-assistant-core.sh" || erro "nao consegui aplicar a correcao"
+fi
+sed -i 's#Asia/Seoul#America/Sao_Paulo#' "$PASTA/home-assistant-core.sh"
+ok "correcao para o Android aplicada"
+
+# 5. Ligar sozinho quando o S9 reiniciar (Termux:Boot)
+mkdir -p "$HOME/.termux/boot"
+printf '#!/data/data/com.termux/files/usr/bin/sh\ntermux-wake-lock\ncd ~/HomeAssistant-Termux\n./home-assistant-core.sh > ~/ha.log 2>&1\n' > "$HOME/.termux/boot/iniciar-ha.sh"
+chmod +x "$HOME/.termux/boot/iniciar-ha.sh"
+ok "inicio automatico configurado"
+
+# 6. O que ja esta salvo
+if [ -d "$CONFIG/.storage" ] && [ -n "$(ls -A "$CONFIG/.storage" 2>/dev/null)" ]; then
+  ok "o Home Assistant esta salvando os dados ($(ls "$CONFIG/.storage" | wc -l) arquivos)"
+else
+  aviso "ainda nao ha dados salvos. Depois de criar o usuario, rode este comando de novo para conferir."
+fi
+
+echo
+echo "=============================================="
+echo "  TUDO PRONTO. Ligando o Home Assistant agora."
+echo "  Espere uns 5 minutos e abra no Chrome:"
+echo "      http://localhost:8123"
+echo "  Nao feche o Termux."
+echo "=============================================="
+echo
+termux-wake-lock 2>/dev/null
+cd "$PASTA" && exec ./home-assistant-core.sh
