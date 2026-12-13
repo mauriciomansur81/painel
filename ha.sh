@@ -90,6 +90,12 @@ fi
 IP="$(ifconfig wlan0 2>/dev/null | awk '/inet /{print $2; exit}')"
 [ -n "$IP" ] || IP="192.168.68.137"
 
+# 8b. Seguranca: nao liga se o celular estiver quase sem espaco
+LIVRE_KB="$(df -k "$HOME" 2>/dev/null | awk 'NR==2{print $4}')"
+if [ -n "$LIVRE_KB" ] && [ "$LIVRE_KB" -lt 1500000 ]; then
+  erro "o celular esta com pouco espaco livre. Rode antes: curl -sL mauriciomansur81.github.io/painel/limpar.sh | bash"
+fi
+
 # 9. Desliga o Home Assistant se ja estiver ligado (para recarregar)
 if pgrep -f "homeassistant --config" >/dev/null 2>&1; then
   pkill -f "homeassistant --config"; sleep 8
