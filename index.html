@@ -2025,6 +2025,11 @@ table.stT .n { text-align: right; }
     };
     x.send();
   }
+  /* renova no cache do Safari o endereço sem "?v=", que é o do ícone da tela de início */
+  function verRefreshPlain() {
+    try { var y = new XMLHttpRequest(); y.open("GET", location.pathname, true); y.setRequestHeader("Cache-Control", "no-cache"); y.setRequestHeader("Pragma", "no-cache"); y.send(); } catch (e) {}
+  }
+  if (location.search.indexOf("v=") >= 0) setTimeout(verRefreshPlain, 5000);
   setTimeout(verCheck, 8000);
   setInterval(verCheck, 30 * 60000);
   keepAwake();
