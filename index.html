@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR" manifest="painel.appcache">
+<!-- painel-versao:2026-12-13b -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -2010,6 +2011,22 @@ table.stT .n { text-align: right; }
     window.applicationCache.addEventListener("updateready", function () { try { window.applicationCache.swapCache(); } catch (e) {} window.location.reload(); }, false);
   }
 
+  /* atualização automática: o Safari pode guardar o index antigo por horas (o HA não manda cabeçalho de cache) */
+  var PAINEL_VER = "2026-12-13b";
+  function verCheck() {
+    var x = new XMLHttpRequest();
+    x.open("GET", location.pathname + "?_=" + now(), true);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4 || x.status !== 200) return;
+      var m = x.responseText.match(/painel-versao:([\w\-]+)/);
+      if (!m || m[1] === PAINEL_VER || store.get("verTried", "") === m[1]) return;
+      store.set("verTried", m[1]);
+      location.replace(location.pathname + "?v=" + m[1] + (/[?&]noha=1/.test(location.search) ? "&noha=1" : ""));
+    };
+    x.send();
+  }
+  setTimeout(verCheck, 8000);
+  setInterval(verCheck, 30 * 60000);
   keepAwake();
   drawBar();
   var st0 = settings(), first = st0.start === "last" ? store.get("last", "home") : st0.start;

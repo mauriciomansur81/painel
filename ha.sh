@@ -51,9 +51,10 @@ ok "inicio automatico configurado"
 # 6. Painel do iPad servido pelo Home Assistant
 mkdir -p "$CONFIG/www"
 for f in index.html radio.html certificado.html; do
-  curl -sfL -o "$CONFIG/www/$f.novo" "${PAINEL_URL:-https://mauriciomansur81.github.io/painel}/$f" && mv "$CONFIG/www/$f.novo" "$CONFIG/www/$f" || erro "falhou o download do painel ($f)"
+  curl -sfL -o "$CONFIG/www/$f.novo" "${PAINEL_URL:-https://raw.githubusercontent.com/mauriciomansur81/painel/main}/$f?t=$(date +%s)" && [ -s "$CONFIG/www/$f.novo" ] && mv "$CONFIG/www/$f.novo" "$CONFIG/www/$f" || { rm -f "$CONFIG/www/$f.novo"; erro "falhou o download do painel ($f). Veja se o S9 tem espaco livre."; }
 done
-ok "painel do iPad copiado para o Home Assistant"
+VER="$(grep -o 'painel-versao:[A-Za-z0-9-]*' "$CONFIG/www/index.html" | head -1 | cut -d: -f2)"
+ok "painel do iPad copiado para o Home Assistant (versao ${VER:-antiga})"
 
 # 7. Login automatico para aparelhos da rede de casa (o iPad nao precisa de senha)
 CFGY="$CONFIG/configuration.yaml"
