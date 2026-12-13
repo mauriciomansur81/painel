@@ -1752,10 +1752,17 @@ table.stT .n { text-align: right; }
     return '<span class="pc ' + cl + '">' + (cp > 0 ? "▲ " : cp < 0 ? "▼ " : "") + fmtN(Math.abs(cp), 2) + "%</span>";
   }
   function stkName(sym, o) { return sym === "^BVSP" ? "Ibovespa" : (o && o.n) || ""; }
+  function stkLastDay() {
+    var k, t = 0, x, d;
+    for (k in stkQ) if (stkQ.hasOwnProperty(k) && stkQ[k].tm) { x = new Date(stkQ[k].tm).getTime(); if (isFinite(x) && x > t) t = x; }
+    if (!t) return " · bolsa fechada";
+    d = new Date(t);
+    return " · bolsa fechada, valores do fechamento de " + DIAS3[d.getDay()].toLowerCase() + " " + d.getDate() + "/" + pad(d.getMonth() + 1);
+  }
   function stkWhen() {
     if (!stkT) return stkBusy ? "Buscando cotações..." : "";
     var d = new Date(stkT);
-    return (stkBusy ? "Atualizando... · " : "") + "Atualizado às " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + (stkOpen(new Date()) ? " · atraso ~30 min" : " · bolsa fechada");
+    return (stkBusy ? "Atualizando... · " : "") + "Atualizado às " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + (stkOpen(new Date()) ? " · atraso ~30 min" : stkLastDay());
   }
   function stkTable(L, what) {
     var h = "", i, sym, o;
