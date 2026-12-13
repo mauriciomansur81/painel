@@ -173,6 +173,21 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
 .wgDv .r { float: right; }
 .wgDv .btn { font-size: 16px; padding: 8px 12px; margin: 0 0 0 6px; line-height: 1.1; }
 .wgDv .nmw { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stRow { padding: 0 2px; border-bottom: 1px solid #262626; height: 32px; line-height: 32px; white-space: nowrap; overflow: hidden; font-size: 19px; }
+.stRow .tk { display: inline-block; min-width: 76px; font-weight: bold; }
+.stRow .nm { color: #888; font-size: 15px; margin-left: 4px; }
+.stRow .r { float: right; }
+.stRow .pc { display: inline-block; min-width: 92px; text-align: right; margin-left: 10px; border-radius: 8px; padding: 0 6px; line-height: 26px; font-size: 18px; }
+.stCol { float: left; width: 50%; padding-right: 10px; } .stCol + .stCol { padding: 0 0 0 10px; }
+.stFoot { clear: both; }
+.up { color: #4cd07d; } .dn { color: #ff6b6b; }
+.pc.up { background: #173a24; } .pc.dn { background: #3e1c1c; } .pc.eq { background: #2a2a2a; color: #bbb; }
+.wgStk .wgBd { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: 0; }
+.stFoot { font-size: 14px; color: #777; padding-top: 6px; white-space: normal; }
+table.stT { width: 100%; border-collapse: collapse; font-size: 21px; }
+table.stT th { text-align: left; font-weight: normal; color: #888; font-size: 16px; padding: 6px 8px; border-bottom: 1px solid #333; }
+table.stT td { padding: 12px 8px; border-bottom: 1px solid #262626; }
+table.stT .n { text-align: right; }
 .wgRoom .wgBd { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: 2px; }
 .wgRoom.n1 .wgDv .btn { font-size: 15px; padding: 7px 9px; margin-left: 4px; }
 .wgRoom.n1 .wgDv .e { width: 30px; font-size: 22px; }
@@ -238,6 +253,36 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     <div class="field"><label>Trocar cidade</label><input class="inp wide" id="wxQ" placeholder="Ex.: Campinas"></div>
     <button class="btn blue" id="wxSearch">Buscar</button><button class="btn" id="wxGeo">Usar localização</button><button class="btn" id="wxRefresh">Atualizar</button>
     <div id="wxResults"></div>
+  </div>
+</div>
+
+<!-- BOLSA -->
+<div class="page" id="p-stocks">
+  <div class="card"><div style="float:right"><button class="btn sm" id="stkRefresh">Atualizar</button></div><h3 style="margin-top:6px">Ações</h3><div id="stkBody"></div><h3 style="margin-top:22px">FIIs (fundos imobiliários)</h3><div id="stkBodyF"></div><h3 style="margin-top:22px">Outros</h3><div id="stkBodyO"></div><div class="muted small" id="stkInfo" style="margin-top:8px"></div></div>
+  <div class="card">
+    <h3>Ações que aparecem</h3>
+    <div id="stkChips"></div>
+    <div class="field"><label>Adicionar ação (ex.: WEGE3)</label><input class="inp" id="stkNew" style="width:220px" placeholder="Código" autocomplete="off" autocorrect="off" autocapitalize="characters"></div>
+    <button class="btn blue" id="stkAdd" style="margin-top:26px">Adicionar</button>
+    <div class="muted small">Toque no código para tirar da lista. Toque na seta ← para passar uma posição para a frente.</div>
+  </div>
+  <div class="card">
+    <h3>FIIs que aparecem</h3>
+    <div id="stkChipsF"></div>
+    <div class="field"><label>Adicionar FII (ex.: KNRI11)</label><input class="inp" id="stkNewF" style="width:220px" placeholder="Código" autocomplete="off" autocorrect="off" autocapitalize="characters"></div>
+    <button class="btn blue" id="stkAddF" style="margin-top:26px">Adicionar</button>
+  </div>
+  <div class="card">
+    <h3>Outros que aparecem</h3>
+    <div id="stkChipsO"></div>
+    <div class="field"><label>Adicionar (ETFs como BOVA11 e IVVB11, BDRs, ^BVSP para o Ibovespa)</label><input class="inp" id="stkNewO" style="width:220px" placeholder="Código" autocomplete="off" autocorrect="off" autocapitalize="characters"></div>
+    <button class="btn blue" id="stkAddO" style="margin-top:26px">Adicionar</button>
+  </div>
+  <div class="card">
+    <h3>Chave grátis da brapi.dev</h3>
+    <div class="field"><label>Chave (token), fica guardada só neste iPad</label><input class="inp wide" type="password" id="stkTok" placeholder="Cole aqui a chave" autocomplete="off" autocorrect="off" autocapitalize="off"></div>
+    <button class="btn blue" id="stkTokSave" style="margin-top:26px">Salvar</button><button class="btn" id="stkTokShow" style="margin-top:26px">Mostrar</button>
+    <div class="muted small">Sem chave, só funcionam PETR4, VALE3, ITUB4, MGLU3, MXRF11 e HGLG11 (códigos de teste da brapi). Para qualquer outra ação, crie uma conta grátis em brapi.dev (no celular), copie a chave do painel do site e cole aqui. O plano grátis tem atraso de cerca de 30 minutos e 15 mil consultas por mês; com a bolsa aberta o painel atualiza a cada 15 a 45 minutos (mais devagar quanto mais códigos), para caber nesse limite.</div>
   </div>
 </div>
 
@@ -386,6 +431,11 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     <div class="muted small">Usa um truque antigo para o iOS 9 que pode gastar mais bateria. O mais confiável é Ajustes &gt; Geral &gt; Bloqueio Automático &gt; Nunca.</div>
   </div>
   <div class="card">
+    <h3>Ações da bolsa</h3>
+    <button class="btn blue" onclick="window._painel.go('stocks')">Escolher ações e chave</button>
+    <div class="muted small">Escolha quais ações aparecem no widget Bolsa da tela inicial.</div>
+  </div>
+  <div class="card">
     <h3>Abrir ao iniciar</h3>
     <select class="inp" id="stStart"></select>
   </div>
@@ -463,7 +513,7 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
 
   /* ---------- navegacao ---------- */
   var MODS = [
-    ["clock", "🕐", "Relógio"], ["casa", "🏠", "Casa"], ["weather", "⛅", "Clima"], ["calendar", "📅", "Calendário"], ["alarm", "⏰", "Alarme"],
+    ["clock", "🕐", "Relógio"], ["casa", "🏠", "Casa"], ["weather", "⛅", "Clima"], ["stocks", "📈", "Bolsa"], ["calendar", "📅", "Calendário"], ["alarm", "⏰", "Alarme"],
     ["watch", "⏱", "Cronômetro e timer"], ["pomo", "🍅", "Pomodoro"], ["notes", "📝", "Notas"], ["todo", "✅", "Listas"],
     ["med", "🏥", "Calculadoras médicas"], ["calc", "🔢", "Calculadora"], ["conv", "📏", "Conversor"], ["draw", "🎨", "Desenho"],
     ["photos", "📷", "Porta-retratos"], ["radio", "📻", "Rádio"], ["luck", "🎲", "Sorteio"], ["settings", "⚙", "Ajustes"]
@@ -1621,10 +1671,169 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
 
   if (HA) setTimeout(function () { haPoll(true); }, 500);
   if (HA) { $("caVM").className = "hidden"; $("caCfgBtn").innerHTML = "Configurar cômodos"; } else $("caHA").className = "hidden";
+  /* ---------- bolsa (brapi.dev) ---------- */
+  var STK_FREE = { PETR4: 1, VALE3: 1, ITUB4: 1, MGLU3: 1, MXRF11: 1, HGLG11: 1 };
+  function stkCfg() {
+    var c = store.get("stkCfg", { t: ["AXIA3", "VALE3", "VAMO3", "KLBN4", "UNIP6", "ITSA4", "EGIE3", "AXIA7", "BBSE3", "B3SA3", "BRBI11", "BBAS3", "PETR4"], k: "" });
+    if (!c.f) c.f = ["XPLG11", "VISC11", "HGRU11", "PMLL11", "TRXF11", "XPML11", "FATN11", "BTLG11", "BRCO11", "HGLG11", "MCCI11", "SNME11", "KNIP11", "SNEL11", "VGIP11"];
+    if (!c.o) c.o = ["^BVSP"];
+    return c;
+  }
+  function stkSaveCfg(c) { store.set("stkCfg", c); }
+  var stkQ = store.get("stkQ", {}), stkT = store.get("stkT", 0), stkBusy = false, stkLastErr = "";
+  function stkOpen(d) {
+    var w = d.getDay(), m = d.getHours() * 60 + d.getMinutes();
+    return w >= 1 && w <= 5 && m >= 9 * 60 + 50 && m <= 18 * 60 + 40;
+  }
+  function stkAll() { var c = stkCfg(), a = c.t.concat(c.f, c.o), seen = {}, out = [], i; for (i = 0; i < a.length; i++) if (!seen[a[i]]) { seen[a[i]] = 1; out.push(a[i]); } return out; }
+  function stkDue() {
+    var age = now() - stkT, d = new Date();
+    if (!stkT) return true;
+    if (stkOpen(d)) return age >= Math.max(15, Math.ceil(stkAll().length * 1.5)) * 60000;
+    return age >= 12 * 3600000;
+  }
+  function stkGet(sym, tok, cb) {
+    var x = new XMLHttpRequest();
+    x.open("GET", "https://brapi.dev/api/quote/" + encodeURIComponent(sym) + (tok ? "?token=" + encodeURIComponent(tok) : ""), true);
+    x.timeout = 15000;
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      var j = null; try { j = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status === 200 && j && j.results && j.results[0]) { cb(null, j.results[0]); return; }
+      var msg;
+      if (x.status === 0) msg = "sem conexão ou certificado não aceito pelo iOS 9";
+      else if (x.status === 401 || x.status === 403) msg = tok ? "chave recusada" : "falta a chave grátis";
+      else if (x.status === 404) msg = "código não encontrado";
+      else if (x.status === 429) msg = "limite de consultas atingido";
+      else msg = "erro " + x.status;
+      cb(msg, null);
+    };
+    x.ontimeout = function () { x.onreadystatechange = null; cb("tempo esgotado", null); };
+    x.send();
+  }
+  var stkAgain = false;
+  function stkRefresh(force) {
+    if (stkBusy) { if (force) stkAgain = true; return; }
+    if (!force && !stkDue()) return;
+    var c = stkCfg(), list = stkAll(), i = 0, okN = 0;
+    if (!list.length) return;
+    stkBusy = true; stkLastErr = ""; stkRedraw();
+    function next() {
+      if (i >= list.length) {
+        stkBusy = false;
+        if (okN) { stkT = now(); store.set("stkT", stkT); }
+        store.set("stkQ", stkQ); stkRedraw();
+        if (stkAgain) { stkAgain = false; setTimeout(function () { stkRefresh(true); }, 500); }
+        return;
+      }
+      var sym = list[i++];
+      if (!c.k && !STK_FREE[sym]) { (stkQ[sym] = stkQ[sym] || {}).e = "falta a chave grátis"; setTimeout(next, 0); return; }
+      stkGet(sym, c.k, function (err, r) {
+        var o = stkQ[sym] || {};
+        if (r) {
+          okN++;
+          o = { p: r.regularMarketPrice, c: r.regularMarketChange, cp: r.regularMarketChangePercent, n: r.shortName || r.longName || "", tm: r.regularMarketTime || "", hi: r.regularMarketDayHigh, lo: r.regularMarketDayLow, pc: r.regularMarketPreviousClose, e: "" };
+        } else { o.e = err; stkLastErr = err; }
+        stkQ[sym] = o;
+        setTimeout(next, 350);
+      });
+    }
+    next();
+  }
+  function stkRedraw() { if (current === "home") { wgUpd("stocks"); wgUpd("fiis"); wgUpd("others"); } if (current === "stocks") stkDraw(); }
+  function stkMoney(x, sym) {
+    if (x === null || x === undefined) return "—";
+    if (sym.charAt(0) === "^") return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " pts";
+    return "R$ " + fmtN(x, 2);
+  }
+  function stkPct(cp) {
+    if (cp === null || cp === undefined || !isFinite(cp)) return '<span class="pc eq">—</span>';
+    var cl = cp > 0.004 ? "up" : cp < -0.004 ? "dn" : "eq";
+    return '<span class="pc ' + cl + '">' + (cp > 0 ? "▲ " : cp < 0 ? "▼ " : "") + fmtN(Math.abs(cp), 2) + "%</span>";
+  }
+  function stkName(sym, o) { return sym === "^BVSP" ? "Ibovespa" : (o && o.n) || ""; }
+  function stkWhen() {
+    if (!stkT) return stkBusy ? "Buscando cotações..." : "";
+    var d = new Date(stkT);
+    return (stkBusy ? "Atualizando... · " : "") + "Atualizado às " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + (stkOpen(new Date()) ? " · atraso ~30 min" : " · bolsa fechada");
+  }
+  function stkTable(L, what) {
+    var h = "", i, sym, o;
+    if (!L.length) return '<p class="muted">Nenhum ' + what + ' na lista. Adicione abaixo.</p>';
+    h = '<table class="stT"><tr><th>Código</th><th>Nome</th><th class="n">Preço</th><th class="n">Variação</th><th class="n">Mín. / Máx. do dia</th></tr>';
+    for (i = 0; i < L.length; i++) {
+      sym = L[i]; o = stkQ[sym];
+      h += "<tr><td><b>" + esc(sym) + "</b></td>";
+      if (!o || o.p === undefined) { h += '<td colspan="4" class="muted">' + (o && o.e ? "Não carregou: " + esc(o.e) : "Aguardando...") + "</td></tr>"; continue; }
+      h += '<td class="muted">' + esc(stkName(sym, o)) + (o.e ? '<br><span class="small" style="color:#e9a23b">não atualizou: ' + esc(o.e) + "</span>" : "") + '</td><td class="n">' + stkMoney(o.p, sym) + '</td><td class="n"><span class="' + (o.c > 0 ? "up" : o.c < 0 ? "dn" : "") + '">' + (o.c > 0 ? "+" : "") + fmtN(o.c, sym.charAt(0) === "^" ? 0 : 2) + "</span> " + stkPct(o.cp) + '</td><td class="n muted">' + fmtN(o.lo, 2) + " / " + fmtN(o.hi, 2) + "</td></tr>";
+    }
+    return h + "</table>";
+  }
+  function stkChipsH(L, g) {
+    var h = "", i;
+    for (i = 0; i < L.length; i++) h += '<span class="chip">' + (i > 0 ? '<a class="tap" data-stk="u_' + g + "_" + i + '" style="color:#6fb8ff">&#8592;</a> ' : "") + '<a class="tap" data-stk="x_' + g + "_" + i + '">' + esc(L[i]) + " ✕</a></span>";
+    return h;
+  }
+  function stkDraw() {
+    var c = stkCfg();
+    $("stkBody").innerHTML = stkTable(c.t, "ação");
+    $("stkBodyF").innerHTML = stkTable(c.f, "FII");
+    $("stkBodyO").innerHTML = stkTable(c.o, "código");
+    var info = stkWhen();
+    if (stkLastErr === "sem conexão ou certificado não aceito pelo iOS 9") info += '<br>Não conseguiu falar com a brapi.dev. Se o Wi-Fi está ok, instale o certificado: <a class="btn sm blue tap" onclick="location.href=\'certificado.html\'">Instalar certificado</a>';
+    $("stkInfo").innerHTML = info;
+    $("stkChips").innerHTML = stkChipsH(c.t, "t") || '<p class="muted">Nenhuma ação na lista.</p>';
+    $("stkChipsF").innerHTML = stkChipsH(c.f, "f") || '<p class="muted">Nenhum FII na lista.</p>';
+    $("stkChipsO").innerHTML = stkChipsH(c.o, "o") || '<p class="muted">Nada na lista.</p>';
+    $("stkTok").value = c.k || "";
+  }
+  function stkChipTap(v) {
+    var c = stkCfg(), p = v.split("_"), L = c[p[1]], i = +p[2], tmp;
+    if (p[0] === "x") { if (!window.confirm("Tirar " + L[i] + " da lista?")) return; L.splice(i, 1); }
+    else if (p[0] === "u" && i > 0) { tmp = L[i - 1]; L[i - 1] = L[i]; L[i] = tmp; }
+    stkSaveCfg(c); stkDraw();
+  }
+  delegate($("stkChips"), "data-stk", stkChipTap);
+  delegate($("stkChipsF"), "data-stk", stkChipTap);
+  delegate($("stkChipsO"), "data-stk", stkChipTap);
+  function stkAdd(g) {
+    var inp = $(g === "f" ? "stkNewF" : g === "o" ? "stkNewO" : "stkNew"), t = inp.value.toUpperCase().replace(/[^A-Z0-9\^]/g, ""), c = stkCfg(), L = c[g], i;
+    if (!t) return;
+    for (i = 0; i < L.length; i++) if (L[i] === t) { toast(t + " já está na lista."); return; }
+    if (stkAll().length >= 30) { toast("Máximo de 30 códigos no total."); return; }
+    L.push(t); stkSaveCfg(c); inp.value = "";
+    if (!c.k && !STK_FREE[t]) toast(t + " precisa da chave grátis da brapi.dev (veja abaixo).");
+    stkDraw(); stkRefresh(true);
+  }
+  onTap($("stkAdd"), function () { stkAdd("t"); });
+  onTap($("stkAddF"), function () { stkAdd("f"); });
+  onTap($("stkAddO"), function () { stkAdd("o"); });
+  $("stkNewO").addEventListener("keydown", function (e) { if (e.keyCode === 13) stkAdd("o"); }, false);
+  $("stkNew").addEventListener("keydown", function (e) { if (e.keyCode === 13) stkAdd("t"); }, false);
+  $("stkNewF").addEventListener("keydown", function (e) { if (e.keyCode === 13) stkAdd("f"); }, false);
+  onTap($("stkTokSave"), function () { var c = stkCfg(); c.k = $("stkTok").value.replace(/\s+/g, ""); stkSaveCfg(c); toast(c.k ? "Chave salva." : "Chave apagada."); stkRefresh(true); });
+  onTap($("stkTokShow"), function () { var e = $("stkTok"); e.type = e.type === "password" ? "text" : "password"; });
+  onTap($("stkRefresh"), function () { stkRefresh(true); });
+  mods.stocks = { enter: function () { stkDraw(); stkRefresh(); } };
+  function stkWidget(g) {
+    var c = stkCfg(), h = "", i, sym, o, wide = $(g === "f" ? "wg_fiis" : g === "o" ? "wg_others" : "wg_stocks").className.indexOf("w2") >= 0;
+    c.t = c[g];
+    if (!c.k) h = '<div class="small" style="color:#e9a23b;padding:4px 0">Falta colar a chave grátis da brapi.dev. Toque no título.</div>';
+    for (i = 0; i < c.t.length; i++) {
+      sym = c.t[i]; o = stkQ[sym];
+      h += '<div class="stRow"><span class="r">' + (o && o.p !== undefined ? stkMoney(o.p, sym) + stkPct(o.cp) : '<span class="muted small">' + (o && o.e ? esc(o.e) : "...") + "</span>") + '</span><span class="tk">' + esc(sym) + "</span>" + (wide && o && c.t.length <= 6 ? '<span class="nm">' + esc(stkName(sym, o)) + "</span>" : "") + "</div>";
+    }
+    if (wide && c.t.length > 6) { var parts = h.split('<div class="stRow">'), half = Math.ceil((parts.length - 1) / 2); h = parts[0] + '<div class="stCol"><div class="stRow">' + parts.slice(1, half + 1).join('<div class="stRow">') + '</div><div class="stCol"><div class="stRow">' + parts.slice(half + 1).join('<div class="stRow">') + "</div>"; }
+    if (!c.t.length) h = '<p class="muted">Toque no título para escolher ' + (g === "f" ? "os FIIs" : g === "o" ? "o que mostrar" : "as ações") + ".</p>";
+    return h + '<div class="stFoot">' + stkWhen() + "</div>";
+  }
   /* ---------- widgets na tela inicial ---------- */
   var WG = {
     clock: { n: "Relógio", w: 2, go: "clock" },
     weather: { n: "Clima", w: 1, go: "weather" },
+    stocks: { n: "Ações", w: 1, go: "stocks" },
+    fiis: { n: "FIIs", w: 1, go: "stocks" },
+    others: { n: "Outros", w: 1, go: "stocks" },
     agenda: { n: "Próximos eventos", w: 1, go: "calendar" },
     list: { n: "Lista", w: 1, go: "todo" },
     timer: { n: "Timer", w: 1, go: "watch" },
@@ -1634,11 +1843,23 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     month: { n: "Calendário do mês", w: 1, go: "calendar" },
     pomo: { n: "Pomodoro", w: 1, go: "pomo" }
   };
-  var WG_DEFAULT = [["clock", 1, 2], ["weather", 1, 1], ["agenda", 1, 1], ["list", 1, 1], ["timer", 1, 1], ["photos", 1, 2], ["notes", 1, 1], ["alarm", 0, 1], ["month", 0, 1], ["pomo", 0, 1]];
+  var WG_DEFAULT = [["clock", 1, 2], ["weather", 1, 1], ["stocks", 1, 2], ["fiis", 1, 2], ["others", 1, 1], ["agenda", 1, 1], ["list", 1, 1], ["timer", 1, 1], ["photos", 1, 2], ["notes", 1, 1], ["alarm", 0, 1], ["month", 0, 1], ["pomo", 0, 1]];
   function wgCfg() {
     caSyncWG();
     var c = store.get("widgets", null), seen = {}, i, out = [];
     if (!c) c = WG_DEFAULT;
+    if (!store.get("stkMig", 0)) {
+      store.set("stkMig", 1);
+      var has = false, wi = -1;
+      for (i = 0; i < c.length; i++) { if (c[i][0] === "stocks") has = true; if (c[i][0] === "weather") wi = i; }
+      if (!has) { c = c.slice(0); c.splice(wi + 1, 0, ["stocks", 1, 2]); store.set("widgets", c); }
+    }
+    if (!store.get("stkMig2", 0)) {
+      store.set("stkMig2", 1);
+      var hasF = false, si = -1;
+      for (i = 0; i < c.length; i++) { if (c[i][0] === "fiis") hasF = true; if (c[i][0] === "stocks") si = i; }
+      if (!hasF) { c = c.slice(0); c.splice(si + 1, 0, ["fiis", 1, 2], ["others", 1, 1]); store.set("widgets", c); }
+    }
     for (i = 0; i < c.length; i++) if (WG[c[i][0]] && !seen[c[i][0]]) { seen[c[i][0]] = 1; out.push(c[i]); }
     for (i = 0; i < WG_DEFAULT.length; i++) if (!seen[WG_DEFAULT[i][0]]) out.push([WG_DEFAULT[i][0], 0, WG_DEFAULT[i][2]]);
     var R = caRooms(), pos = Math.min(2, out.length), k;
@@ -1649,6 +1870,9 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
   function wgBody(id) {
     if (id === "clock") return '<div class="wgClk"><span id="w_time"></span><span id="w_sec"></span></div><div id="w_date" class="wgBig"></div><div id="w_sub" class="muted" style="font-size:20px;margin-top:6px"></div>';
     if (id === "weather") return '<div id="w_wx"></div>';
+    if (id === "stocks") return '<div id="w_stk"></div>';
+    if (id === "fiis") return '<div id="w_fii"></div>';
+    if (id === "others") return '<div id="w_oth"></div>';
     if (id.indexOf("c:") === 0) return '<div id="' + wgEl(id) + 'b"></div>';
     if (id === "agenda") return '<div id="w_ag"></div>';
     if (id === "list") return '<div id="w_ls"></div><div class="wgAdd"><input class="inp" id="w_lsIn" placeholder="Adicionar..."><button class="btn sm blue" id="w_lsAdd">+</button></div>';
@@ -1667,7 +1891,7 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     for (i = 0; i < c.length; i++) {
       if (!c[i][1]) continue;
       id = c[i][0]; wgOn[id] = 1;
-      h += '<div class="wg' + (c[i][2] === 2 ? " w2" : "") + (id.indexOf("c:") === 0 ? " wgRoom" + (c[i][2] === 2 ? "" : " n1") : "") + '" id="' + wgEl(id) + '"><div class="wgIn"><div class="wgHd tap" data-wgo="' + WG[id].go + '">' + WG[id].n + ' <span class="r">&#8250;</span></div><div class="wgBd">' + wgBody(id) + "</div></div></div>";
+      h += '<div class="wg' + (c[i][2] === 2 ? " w2" : "") + (id.indexOf("c:") === 0 ? " wgRoom" + (c[i][2] === 2 ? "" : " n1") : "") + (id === "stocks" || id === "fiis" || id === "others" ? " wgStk" : "") + '" id="' + wgEl(id) + '"><div class="wgIn"><div class="wgHd tap" data-wgo="' + WG[id].go + '">' + WG[id].n + ' <span class="r">&#8250;</span></div><div class="wgBd">' + wgBody(id) + "</div></div></div>";
     }
     h += '<div class="center" style="clear:both;padding:6px 0 20px"><button class="btn sm" id="wgEditBtn">Editar widgets</button></div>';
     $("wgArea").innerHTML = h;
@@ -1693,6 +1917,7 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     }
     wgPhT = 0;
     wgAll();
+    if (wgOn.stocks || wgOn.fiis || wgOn.others) setTimeout(function () { stkRefresh(); }, 800);
   }
   delegate($("wgArea"), "data-wgo", function (m) { go(m); });
   delegate($("wgArea"), "data-wca", caClick);
@@ -1721,6 +1946,12 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
       h = '<div class="muted" style="font-size:18px">' + esc(c.name) + '</div><div style="font-size:64px;font-weight:200;line-height:1.1">' + wxIcon(cu.weather_code) + " " + Math.round(cu.temperature_2m) + '°</div><div style="font-size:18px">' + wxText(cu.weather_code) + "<br>máx. " + Math.round(dl.temperature_2m_max[0]) + "° mín. " + Math.round(dl.temperature_2m_min[0]) + "° · 💧" + (dl.precipitation_probability_max[0] || 0) + '%</div><div style="margin-top:8px;white-space:nowrap">';
       for (i = st + 1; i < Math.min(st + 5, hr.time.length); i++) h += '<span class="wxH" style="width:23%">' + hr.time[i].substr(11, 2) + 'h<span class="e" style="font-size:22px">' + wxIcon(hr.weather_code[i]) + "</span>" + Math.round(hr.temperature_2m[i]) + "°</span>";
       setText($("w_wx"), h + "</div>");
+    } else if (id === "stocks") {
+      setText($("w_stk"), stkWidget("t"));
+    } else if (id === "fiis") {
+      setText($("w_fii"), stkWidget("f"));
+    } else if (id === "others") {
+      setText($("w_oth"), stkWidget("o"));
     } else if (id === "agenda") {
       var n = 0, dd, k, ev, ho;
       for (i = 0; i < 30 && n < 7; i++) {
@@ -1797,7 +2028,7 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     if (wgOn.clock) { setText($("w_sec"), ":" + pad(d.getSeconds())); if (d.getSeconds() === 0) wgUpd("clock"); }
     if (wgOn.photos && photos.length > 1 && ++wgPhT >= 20) { wgPhT = 0; wgPhoto(); }
   }
-  function wgMinute() { caWgAll(); wgUpd("clock"); wgUpd("agenda"); wgUpd("alarm"); if (new Date().getMinutes() % 10 === 0) { wgUpd("weather"); wgUpd("month"); } }
+  function wgMinute() { caWgAll(); wgUpd("clock"); wgUpd("agenda"); wgUpd("alarm"); wgUpd("stocks"); wgUpd("fiis"); wgUpd("others"); if (new Date().getMinutes() % 10 === 0) { wgUpd("weather"); wgUpd("month"); } }
   mods.home = { enter: wgBuild };
 
   /* editar widgets */
@@ -1847,6 +2078,7 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
       if (!$("slide").className) setText($("slideClock"), pad(d.getHours()) + ":" + pad(d.getMinutes()));
     }
     if (now() - lastWx > 30 * 60000 && (current === "clock" || current === "home" || current === "weather")) { lastWx = now(); weatherMaybe(); }
+    if (s % 30 === 0 && ((current === "home" && (wgOn.stocks || wgOn.fiis || wgOn.others)) || current === "stocks")) stkRefresh();
   }
   setInterval(tick, 100);
 
