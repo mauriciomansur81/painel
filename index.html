@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR" manifest="painel.appcache">
-<!-- painel-versao:2026-12-13b -->
+<!-- painel-versao:2026-12-13c -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -1749,10 +1749,12 @@ table.stT .n { text-align: right; }
     var k, i;
     for (k in WG) if (WG.hasOwnProperty(k) && k.indexOf("q:") === 0) delete WG[k];
     for (i = 0; i < stkD.L.length; i++) WG["q:" + stkD.L[i]] = { n: stkD.L[i], w: 1, go: "stocks" };
+    if (!stkD.L.length) WG["q:"] = { n: "Bolsa", w: 1, go: "stocks" };
   }
   function stkWgAll() { for (var k in wgOn) if (wgOn.hasOwnProperty(k) && k.indexOf("q:") === 0) wgUpd(k); }
   function stkAnyOn() { for (var k in wgOn) if (wgOn.hasOwnProperty(k) && k.indexOf("q:") === 0) return true; return false; }
   function stkWidget(id) {
+    if (id === "q:") return '<p class="muted">' + (stkBusy ? "Buscando cotações na planilha do Google..." : "As cotações ainda não chegaram.") + "</p>" + (stkErr ? '<div class="stFoot"><span style="color:#e9a23b">Não atualizou: ' + esc(stkErr) + "</span></div>" : "");
     var L = stkD.R[id.substr(2)] || [], h = "", i, o, wide = $(wgEl(id)).className.indexOf("w2") >= 0, half, a = [];
     for (i = 0; i < L.length; i++) {
       o = L[i];
@@ -1787,6 +1789,7 @@ table.stT .n { text-align: right; }
     var qn = store.get("stkSeen", {}), qch = false, wi2 = 1;
     for (i = 0; i < out.length; i++) if (out[i][0] === "weather") wi2 = i + 1;
     var qw = [], qs = [], qa = [];
+    if (!stkD.L.length && !seen["q:"]) { out.splice(wi2, 0, ["q:", 1, 1]); seen["q:"] = 1; }
     for (i = 0; i < stkD.L.length; i++) {
       k = "q:" + stkD.L[i];
       if (!seen[k] && !qn[k]) { ((stkD.R[stkD.L[i]] || []).length > 6 ? qw : qs).push(k); qn[k] = 1; qch = true; }
@@ -2012,7 +2015,7 @@ table.stT .n { text-align: right; }
   }
 
   /* atualização automática: o Safari pode guardar o index antigo por horas (o HA não manda cabeçalho de cache) */
-  var PAINEL_VER = "2026-12-13b";
+  var PAINEL_VER = "2026-12-13c";
   function verCheck() {
     var x = new XMLHttpRequest();
     x.open("GET", location.pathname + "?_=" + now(), true);
@@ -2025,6 +2028,11 @@ table.stT .n { text-align: right; }
     };
     x.send();
   }
+  /* renova no cache do Safari o endereço sem "?v=", que é o do ícone da tela de início */
+  function verRefreshPlain() {
+    try { var y = new XMLHttpRequest(); y.open("GET", location.pathname, true); y.setRequestHeader("Cache-Control", "no-cache"); y.setRequestHeader("Pragma", "no-cache"); y.send(); } catch (e) {}
+  }
+  if (location.search.indexOf("v=") >= 0) setTimeout(verRefreshPlain, 5000);
   setTimeout(verCheck, 8000);
   setInterval(verCheck, 30 * 60000);
   keepAwake();
