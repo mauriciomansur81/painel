@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR" manifest="painel.appcache">
-<!-- painel-versao:2026-12-13c -->
+<!-- painel-versao:2026-12-13d -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -1675,7 +1675,7 @@ table.stT .n { text-align: right; }
       cod = c[1] && c[1].v !== null && c[1].v !== undefined ? String(c[1].v).replace(/^\s+|\s+$/g, "") : "";
       if (!nm || !cod) continue;
       if (!R[nm]) { R[nm] = []; L.push(nm); }
-      R[nm].push({ c: cod, p: stkNum(c[2]), ch: stkNum(c[3]), cp: stkNum(c[4]), lo: stkNum(c[5]), hi: stkNum(c[6]), tm: stkDate(c[7]), n: c[8] && c[8].v ? String(c[8].v) : "" });
+      R[nm].push({ c: cod, p: stkNum(c[2]), ch: stkNum(c[3]), cp: stkNum(c[4]), lo: stkNum(c[5]), hi: stkNum(c[6]), tm: stkDate(c[7]), n: c[8] && c[8].v ? String(c[8].v) : "", g: c[9] && c[9].v ? String(c[9].v) : "" });
     }
     return { t: now(), L: L, R: R };
   }
@@ -1693,13 +1693,13 @@ table.stT .n { text-align: right; }
     window[cb] = function (j) { try { stkD = stkParse(j); end(""); } catch (e) { end(typeof e === "string" ? e : "resposta inválida"); } };
     sc.onerror = function () { end("sem conexão ou certificado não aceito pelo iOS 9"); };
     setTimeout(function () { end("tempo esgotado"); }, 25000);
-    sc.src = "https://docs.google.com/spreadsheets/d/" + encodeURIComponent(stkSheet()) + "/gviz/tq?tqx=out:json;responseHandler:" + cb + "&sheet=Cotacoes&headers=1&range=A:I&_=" + now();
+    sc.src = "https://docs.google.com/spreadsheets/d/" + encodeURIComponent(stkSheet()) + "/gviz/tq?tqx=out:json;responseHandler:" + cb + "&sheet=Cotacoes&headers=1&range=A:J&_=" + now();
     document.getElementsByTagName("head")[0].appendChild(sc);
   }
   function stkRedraw() { if (current === "home") stkWgAll(); if (current === "stocks") stkDraw(); }
   function stkMil(x, d) { var s = x.toFixed(d).split("."); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (s[1] ? "," + s[1] : ""); }
   function stkPts(o) { return /^(ibovespa|ifix|smll|idiv)$/i.test(o.c) || /^\^/.test(o.c); }
-  function stkMoney(o) { if (o.p === null) return "—"; return stkPts(o) ? stkMil(o.p, 0) + " pts" : "R$ " + stkMil(o.p, o.p >= 10000 ? 0 : 2); }
+  function stkMoney(o) { if (o.p === null) return "—"; return stkPts(o) ? stkMil(o.p, 0) + " pts" : (/USD$/.test(o.g || "") ? "US$ " : "R$ ") + stkMil(o.p, o.p >= 10000 ? 0 : 2); }
   function stkPct(cp) {
     if (cp === null || !isFinite(cp)) return '<span class="pc eq">—</span>';
     var cl = cp > 0.004 ? "up" : cp < -0.004 ? "dn" : "eq";
@@ -2015,7 +2015,7 @@ table.stT .n { text-align: right; }
   }
 
   /* atualização automática: o Safari pode guardar o index antigo por horas (o HA não manda cabeçalho de cache) */
-  var PAINEL_VER = "2026-12-13c";
+  var PAINEL_VER = "2026-12-13d";
   function verCheck() {
     var x = new XMLHttpRequest();
     x.open("GET", location.pathname + "?_=" + now(), true);
