@@ -1377,7 +1377,7 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
     if (current !== "casa") return;
     if (HA) { haDraw(); return; }
     var L = caList(), h = "", i, j, dv, b = "";
-    if (!caTok()) b = "Modo demonstração: os botões só mudam na tela. Para controlar a casa de verdade, toque em <b>Configurar aparelhos</b>.";
+    if (!caTok()) b = 'Este é o painel da internet, que não controla a casa. Toque aqui: <a href="' + HA_URL + '"><b>abrir o painel da casa</b></a>. Se não abrir, confira se o S9 está ligado na tomada, com o Termux aberto, e se o iPad está no Wi-Fi de casa.';
     else if (!caDevs.length) b = "Token salvo. Agora cadastre seus aparelhos em <b>Configurar aparelhos</b>.";
     $("caBanner").innerHTML = b ? '<div class="cbanner">' + b + "</div>" : "";
     var R = caRooms(), ri;
@@ -1488,6 +1488,15 @@ table.cal td i { position: absolute; left: 50%; bottom: 6px; width: 8px; height:
 
   /* ---------- casa: modo Home Assistant (painel servido pelo HA em /local/) ---------- */
   var HA = location.pathname.indexOf("/local/") === 0 || /[?&]ha=1/.test(location.search);
+  /* aberto pelo endereço da internet: se o S9 (Home Assistant) responder, vai direto para o painel da casa */
+  var HA_HOST = "192.168.68.137:8123", HA_URL = "http://" + HA_HOST + "/local/index.html";
+  if (!HA && location.host !== HA_HOST && !/[?&]noha=1/.test(location.search)) {
+    (function () {
+      var pr = new Image();
+      pr.onload = function () { location.replace(HA_URL); };
+      pr.src = "http://" + HA_HOST + "/static/icons/favicon-192x192.png?t=" + now();
+    })();
+  }
   var haEnt = store.get("haCache", []), haCfg = store.get("haCfg", {}), haTok = "", haTokExp = 0, haErr = "", haLast = 0, haTimer = null, haTry = 0;
   function haCid() { return location.protocol + "//" + location.host + "/"; }
   function haXhr(method, path, body, ctype, cb) {
