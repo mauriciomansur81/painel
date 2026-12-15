@@ -44,9 +44,10 @@ ok "correcao para o Android aplicada"
 
 # 5. Ligar sozinho quando o S9 reiniciar (Termux:Boot)
 mkdir -p "$HOME/.termux/boot"
-printf '#!/data/data/com.termux/files/usr/bin/sh\ntermux-wake-lock\ncd ~/HomeAssistant-Termux\n./home-assistant-core.sh > ~/ha.log 2>&1\n' > "$HOME/.termux/boot/iniciar-ha.sh"
+printf '#!/data/data/com.termux/files/usr/bin/sh\ntermux-wake-lock\nnohup ~/painel-atualiza.sh >/dev/null 2>&1 &\ncd ~/HomeAssistant-Termux\n./home-assistant-core.sh > ~/ha.log 2>&1\n' > "$HOME/.termux/boot/iniciar-ha.sh"
 chmod +x "$HOME/.termux/boot/iniciar-ha.sh"
 ok "inicio automatico configurado"
+
 
 # 6. Painel do iPad servido pelo Home Assistant
 mkdir -p "$CONFIG/www"
@@ -55,6 +56,25 @@ for f in index.html radio.html certificado.html; do
 done
 VER="$(grep -o 'painel-versao:[A-Za-z0-9-]*' "$CONFIG/www/index.html" | head -1 | cut -d: -f2)"
 ok "painel do iPad copiado para o Home Assistant (versao ${VER:-antiga})"
+# 5b. Painel do iPad se atualiza sozinho (baixa a versao nova do GitHub a cada 30 min)
+cat > "$HOME/painel-atualiza.sh" <<EOF2
+#!/data/data/com.termux/files/usr/bin/sh
+W="$CONFIG/www"
+while true; do
+  for f in index.html radio.html certificado.html; do
+    if curl -sfL -m 60 -o "\$W/\$f.novo" "https://raw.githubusercontent.com/mauriciomansur81/painel/main/\$f?t=\$(date +%s)" && [ -s "\$W/\$f.novo" ] && { [ "\$f" != index.html ] || grep -q painel-versao "\$W/\$f.novo"; }; then
+      mv "\$W/\$f.novo" "\$W/\$f"
+    else
+      rm -f "\$W/\$f.novo"
+    fi
+  done
+  sleep 1800
+done
+EOF2
+chmod +x "$HOME/painel-atualiza.sh"
+pkill -f painel-atualiza.sh 2>/dev/null
+nohup "$HOME/painel-atualiza.sh" >/dev/null 2>&1 &
+ok "painel do iPad vai se atualizar sozinho"
 
 # 7. Login automatico para aparelhos da rede de casa (o iPad nao precisa de senha)
 CFGY="$CONFIG/configuration.yaml"
